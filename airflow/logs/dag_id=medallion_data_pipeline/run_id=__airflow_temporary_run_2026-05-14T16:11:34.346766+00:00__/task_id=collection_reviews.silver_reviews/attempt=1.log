@@ -1,0 +1,181 @@
+[2026-05-18T15:37:45.169+0000] {local_task_job_runner.py:120} INFO - ::group::Pre task execution logs
+[2026-05-18T15:37:45.489+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: medallion_data_pipeline.collection_reviews.silver_reviews __airflow_temporary_run_2026-05-14T16:11:34.346766+00:00__ [queued]>
+[2026-05-18T15:37:45.557+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: medallion_data_pipeline.collection_reviews.silver_reviews __airflow_temporary_run_2026-05-14T16:11:34.346766+00:00__ [queued]>
+[2026-05-18T15:37:45.563+0000] {taskinstance.py:2306} INFO - Starting attempt 1 of 4
+[2026-05-18T15:37:45.689+0000] {taskinstance.py:2330} INFO - Executing <Task(PythonOperator): collection_reviews.silver_reviews> on 2026-05-14 00:00:00+00:00
+[2026-05-18T15:37:45.754+0000] {standard_task_runner.py:90} INFO - Running: ['***', 'tasks', 'run', 'medallion_data_pipeline', 'collection_reviews.silver_reviews', '__***_temporary_run_2026-05-14T16:11:34.346766+00:00__', '--job-id', '155', '--raw', '--subdir', 'DAGS_FOLDER/medallion_pipeline_dag.py', '--cfg-path', '/tmp/tmps2jjvpme']
+[2026-05-18T15:37:45.789+0000] {standard_task_runner.py:91} INFO - Job 155: Subtask collection_reviews.silver_reviews
+[2026-05-18T15:37:45.849+0000] {logging_mixin.py:188} WARNING - /home/***/.local/lib/python3.12/site-packages/***/task/task_runner/standard_task_runner.py:61 DeprecationWarning: This process (pid=1481) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2026-05-18T15:37:45.850+0000] {standard_task_runner.py:63} INFO - Started process 1516 to run task
+[2026-05-18T15:37:46.089+0000] {task_command.py:426} INFO - Running <TaskInstance: medallion_data_pipeline.collection_reviews.silver_reviews __airflow_temporary_run_2026-05-14T16:11:34.346766+00:00__ [running]> on host d33ed7b3f5d7
+[2026-05-18T15:37:46.815+0000] {taskinstance.py:2648} INFO - Exporting env vars: AIRFLOW_CTX_DAG_EMAIL='data-engineering@company.com' AIRFLOW_CTX_DAG_OWNER='data-engineering' AIRFLOW_CTX_DAG_ID='medallion_data_pipeline' AIRFLOW_CTX_TASK_ID='collection_reviews.silver_reviews' AIRFLOW_CTX_EXECUTION_DATE='2026-05-14T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='__***_temporary_run_2026-05-14T16:11:34.346766+00:00__'
+[2026-05-18T15:37:46.824+0000] {taskinstance.py:430} INFO - ::endgroup::
+[2026-05-18T15:37:47.200+0000] {logging_mixin.py:188} INFO - CMD[0] = /home/***/.local/lib/python3.12/site-packages/pyspark/bin/spark-submit | TYPE = <class 'str'>
+[2026-05-18T15:37:47.201+0000] {logging_mixin.py:188} INFO - CMD[1] = --master | TYPE = <class 'str'>
+[2026-05-18T15:37:47.203+0000] {logging_mixin.py:188} INFO - CMD[2] = spark://spark-master:7077 | TYPE = <class 'str'>
+[2026-05-18T15:37:47.204+0000] {logging_mixin.py:188} INFO - CMD[3] = --deploy-mode | TYPE = <class 'str'>
+[2026-05-18T15:37:47.214+0000] {logging_mixin.py:188} INFO - CMD[4] = client | TYPE = <class 'str'>
+[2026-05-18T15:37:47.217+0000] {logging_mixin.py:188} INFO - CMD[5] = --executor-memory | TYPE = <class 'str'>
+[2026-05-18T15:37:47.218+0000] {logging_mixin.py:188} INFO - CMD[6] = 512m | TYPE = <class 'str'>
+[2026-05-18T15:37:47.229+0000] {logging_mixin.py:188} INFO - CMD[7] = --driver-memory | TYPE = <class 'str'>
+[2026-05-18T15:37:47.230+0000] {logging_mixin.py:188} INFO - CMD[8] = 512m | TYPE = <class 'str'>
+[2026-05-18T15:37:47.244+0000] {logging_mixin.py:188} INFO - CMD[9] = --executor-cores | TYPE = <class 'str'>
+[2026-05-18T15:37:47.245+0000] {logging_mixin.py:188} INFO - CMD[10] = 1 | TYPE = <class 'str'>
+[2026-05-18T15:37:47.245+0000] {logging_mixin.py:188} INFO - CMD[11] = --num-executors | TYPE = <class 'str'>
+[2026-05-18T15:37:47.245+0000] {logging_mixin.py:188} INFO - CMD[12] = 1 | TYPE = <class 'str'>
+[2026-05-18T15:37:47.245+0000] {logging_mixin.py:188} INFO - CMD[13] = --packages | TYPE = <class 'str'>
+[2026-05-18T15:37:47.246+0000] {logging_mixin.py:188} INFO - CMD[14] = org.mongodb.spark:mongo-spark-connector_2.12:10.3.0,org.apache.spark:spark-avro_2.12:3.5.0 | TYPE = <class 'str'>
+[2026-05-18T15:37:47.253+0000] {logging_mixin.py:188} INFO - CMD[15] = --py-files | TYPE = <class 'str'>
+[2026-05-18T15:37:47.266+0000] {logging_mixin.py:188} INFO - CMD[16] = /opt/medallion_pipeline/spark/utils.zip | TYPE = <class 'str'>
+[2026-05-18T15:37:47.266+0000] {logging_mixin.py:188} INFO - CMD[17] = /opt/medallion_pipeline/spark/jobs/silver_processing.py | TYPE = <class 'str'>
+[2026-05-18T15:37:47.266+0000] {logging_mixin.py:188} INFO - CMD[18] = --collection | TYPE = <class 'str'>
+[2026-05-18T15:37:47.267+0000] {logging_mixin.py:188} INFO - CMD[19] = reviews | TYPE = <class 'str'>
+[2026-05-18T15:37:47.268+0000] {logging_mixin.py:188} INFO - CMD[20] = --run-id | TYPE = <class 'str'>
+[2026-05-18T15:37:47.270+0000] {logging_mixin.py:188} INFO - CMD[21] = a58d04f1-3397-458f-9ac4-48e116734a78 | TYPE = <class 'str'>
+[2026-05-18T15:37:47.274+0000] {logging_mixin.py:188} INFO - CMD[22] = --dag-id | TYPE = <class 'str'>
+[2026-05-18T15:37:47.275+0000] {logging_mixin.py:188} INFO - CMD[23] = medallion_data_pipeline | TYPE = <class 'str'>
+[2026-05-18T15:37:47.275+0000] {logging_mixin.py:188} INFO - CMD[24] = --task-id | TYPE = <class 'str'>
+[2026-05-18T15:37:47.281+0000] {logging_mixin.py:188} INFO - CMD[25] = collection_reviews.silver_reviews | TYPE = <class 'str'>
+[2026-05-18T15:37:47.284+0000] {logging_mixin.py:188} INFO - CMD[26] = --load-date | TYPE = <class 'str'>
+[2026-05-18T15:37:47.294+0000] {logging_mixin.py:188} INFO - CMD[27] = 2026-05-14 | TYPE = <class 'str'>
+[2026-05-18T15:37:47.294+0000] {medallion_pipeline_dag.py:81} INFO - Executing: /home/***/.local/lib/python3.12/site-packages/pyspark/bin/spark-submit --master spark://spark-master:7077 --deploy-mode client --executor-memory 512m --driver-memory 512m --executor-cores 1 --num-executors 1 --packages org.mongodb.spark:mongo-spark-connector_2.12:10.3.0,org.apache.spark:spark-avro_2.12:3.5.0 --py-files /opt/medallion_pipeline/spark/utils.zip /opt/medallion_pipeline/spark/jobs/silver_processing.py --collection reviews --run-id a58d04f1-3397-458f-9ac4-48e116734a78 --dag-id medallion_data_pipeline --task-id collection_reviews.silver_reviews --load-date 2026-05-14
+[2026-05-18T15:38:11.371+0000] {medallion_pipeline_dag.py:83} INFO - STDOUT:
+:: loading settings :: url = jar:file:/home/***/.local/lib/python3.12/site-packages/pyspark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+Traceback (most recent call last):
+  File "/opt/medallion_pipeline/spark/jobs/silver_processing.py", line 227, in <module>
+    _SCD2_EXPIRY_LIT = F.to_timestamp(F.lit("9999-12-31 23:59:59"))
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/***/.local/lib/python3.12/site-packages/pyspark/python/lib/pyspark.zip/pyspark/sql/utils.py", line 174, in wrapped
+  File "/home/***/.local/lib/python3.12/site-packages/pyspark/python/lib/pyspark.zip/pyspark/sql/functions.py", line 193, in lit
+  File "/home/***/.local/lib/python3.12/site-packages/pyspark/python/lib/pyspark.zip/pyspark/sql/functions.py", line 95, in _invoke_function
+AssertionError
+
+[2026-05-18T15:38:11.372+0000] {medallion_pipeline_dag.py:85} ERROR - STDERR:
+Ivy Default Cache set to: /root/.ivy2/cache
+The jars for the packages stored in: /root/.ivy2/jars
+org.mongodb.spark#mongo-spark-connector_2.12 added as a dependency
+org.apache.spark#spark-avro_2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-3fab513d-358d-40e1-9e44-56183f51d147;1.0
+	confs: [default]
+	found org.mongodb.spark#mongo-spark-connector_2.12;10.3.0 in central
+	found org.mongodb#mongodb-driver-sync;4.8.2 in central
+	[4.8.2] org.mongodb#mongodb-driver-sync;[4.8.1,4.8.99)
+	found org.mongodb#bson;4.8.2 in central
+	found org.mongodb#mongodb-driver-core;4.8.2 in central
+	found org.mongodb#bson-record-codec;4.8.2 in central
+	found org.apache.spark#spark-avro_2.12;3.5.0 in central
+	found org.tukaani#xz;1.9 in central
+:: resolution report :: resolve 2496ms :: artifacts dl 91ms
+	:: modules in use:
+	org.apache.spark#spark-avro_2.12;3.5.0 from central in [default]
+	org.mongodb#bson;4.8.2 from central in [default]
+	org.mongodb#bson-record-codec;4.8.2 from central in [default]
+	org.mongodb#mongodb-driver-core;4.8.2 from central in [default]
+	org.mongodb#mongodb-driver-sync;4.8.2 from central in [default]
+	org.mongodb.spark#mongo-spark-connector_2.12;10.3.0 from central in [default]
+	org.tukaani#xz;1.9 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   7   |   1   |   0   |   0   ||   7   |   0   |
+	---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-3fab513d-358d-40e1-9e44-56183f51d147
+	confs: [default]
+	0 artifacts copied, 7 already retrieved (0kB/89ms)
+26/05/18 15:38:06 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/05/18 15:38:11 INFO ShutdownHookManager: Shutdown hook called
+26/05/18 15:38:11 INFO ShutdownHookManager: Deleting directory /tmp/spark-56464a40-3f4f-4689-8fa3-ff42074e5d42
+
+[2026-05-18T15:38:11.372+0000] {taskinstance.py:441} INFO - ::group::Post task execution logs
+[2026-05-18T15:38:11.373+0000] {taskinstance.py:2905} ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 465, in _execute_task
+    result = _execute_callable(context=context, **execute_callable_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 432, in _execute_callable
+    return execute_callable(context=context, **execute_callable_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/baseoperator.py", line 401, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/python.py", line 235, in execute
+    return_value = self.execute_callable()
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/python.py", line 252, in execute_callable
+    return self.python_callable(*self.op_args, **self.op_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/dags/medallion_pipeline_dag.py", line 140, in silver_processing_task
+    _spark_submit(script, [
+  File "/opt/airflow/dags/medallion_pipeline_dag.py", line 86, in _spark_submit
+    raise RuntimeError(
+RuntimeError: spark-submit failed (rc=1): _2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-3fab513d-358d-40e1-9e44-56183f51d147;1.0
+	confs: [default]
+	found org.mongodb.spark#mongo-spark-connector_2.12;10.3.0 in central
+	found org.mongodb#mongodb-driver-sync;4.8.2 in central
+	[4.8.2] org.mongodb#mongodb-driver-sync;[4.8.1,4.8.99)
+	found org.mongodb#bson;4.8.2 in central
+	found org.mongodb#mongodb-driver-core;4.8.2 in central
+	found org.mongodb#bson-record-codec;4.8.2 in central
+	found org.apache.spark#spark-avro_2.12;3.5.0 in central
+	found org.tukaani#xz;1.9 in central
+:: resolution report :: resolve 2496ms :: artifacts dl 91ms
+	:: modules in use:
+	org.apache.spark#spark-avro_2.12;3.5.0 from central in [default]
+	org.mongodb#bson;4.8.2 from central in [default]
+	org.mongodb#bson-record-codec;4.8.2 from central in [default]
+	org.mongodb#mongodb-driver-core;4.8.2 from central in [default]
+	org.mongodb#mongodb-driver-sync;4.8.2 from central in [default]
+	org.mongodb.spark#mongo-spark-connector_2.12;10.3.0 from central in [default]
+	org.tukaani#xz;1.9 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   7   |   1   |   0   |   0   ||   7   |   0   |
+	---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-3fab513d-358d-40e1-9e44-56183f51d147
+	confs: [default]
+	0 artifacts copied, 7 already retrieved (0kB/89ms)
+26/05/18 15:38:06 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/05/18 15:38:11 INFO ShutdownHookManager: Shutdown hook called
+26/05/18 15:38:11 INFO ShutdownHookManager: Deleting directory /tmp/spark-56464a40-3f4f-4689-8fa3-ff42074e5d42
+
+[2026-05-18T15:38:11.431+0000] {taskinstance.py:1206} INFO - Marking task as UP_FOR_RETRY. dag_id=medallion_data_pipeline, task_id=collection_reviews.silver_reviews, run_id=__***_temporary_run_2026-05-14T16:11:34.346766+00:00__, execution_date=20260514T000000, start_date=20260518T153745, end_date=20260518T153811
+[2026-05-18T15:38:11.469+0000] {standard_task_runner.py:110} ERROR - Failed to execute job 155 for task collection_reviews.silver_reviews (spark-submit failed (rc=1): _2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-3fab513d-358d-40e1-9e44-56183f51d147;1.0
+	confs: [default]
+	found org.mongodb.spark#mongo-spark-connector_2.12;10.3.0 in central
+	found org.mongodb#mongodb-driver-sync;4.8.2 in central
+	[4.8.2] org.mongodb#mongodb-driver-sync;[4.8.1,4.8.99)
+	found org.mongodb#bson;4.8.2 in central
+	found org.mongodb#mongodb-driver-core;4.8.2 in central
+	found org.mongodb#bson-record-codec;4.8.2 in central
+	found org.apache.spark#spark-avro_2.12;3.5.0 in central
+	found org.tukaani#xz;1.9 in central
+:: resolution report :: resolve 2496ms :: artifacts dl 91ms
+	:: modules in use:
+	org.apache.spark#spark-avro_2.12;3.5.0 from central in [default]
+	org.mongodb#bson;4.8.2 from central in [default]
+	org.mongodb#bson-record-codec;4.8.2 from central in [default]
+	org.mongodb#mongodb-driver-core;4.8.2 from central in [default]
+	org.mongodb#mongodb-driver-sync;4.8.2 from central in [default]
+	org.mongodb.spark#mongo-spark-connector_2.12;10.3.0 from central in [default]
+	org.tukaani#xz;1.9 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   7   |   1   |   0   |   0   ||   7   |   0   |
+	---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-3fab513d-358d-40e1-9e44-56183f51d147
+	confs: [default]
+	0 artifacts copied, 7 already retrieved (0kB/89ms)
+26/05/18 15:38:06 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/05/18 15:38:11 INFO ShutdownHookManager: Shutdown hook called
+26/05/18 15:38:11 INFO ShutdownHookManager: Deleting directory /tmp/spark-56464a40-3f4f-4689-8fa3-ff42074e5d42
+; 1516)
+[2026-05-18T15:38:11.545+0000] {local_task_job_runner.py:240} INFO - Task exited with return code 1
+[2026-05-18T15:38:11.734+0000] {taskinstance.py:3503} INFO - 0 downstream tasks scheduled from follow-on schedule check
+[2026-05-18T15:38:11.737+0000] {local_task_job_runner.py:222} INFO - ::endgroup::

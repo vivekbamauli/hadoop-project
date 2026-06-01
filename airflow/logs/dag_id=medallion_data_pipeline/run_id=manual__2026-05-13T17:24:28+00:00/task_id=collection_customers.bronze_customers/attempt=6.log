@@ -1,0 +1,56 @@
+[2026-05-19T09:57:53.842+0000] {local_task_job_runner.py:120} INFO - ::group::Pre task execution logs
+[2026-05-19T09:57:54.046+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: medallion_data_pipeline.collection_customers.bronze_customers manual__2026-05-13T17:24:28+00:00 [queued]>
+[2026-05-19T09:57:54.098+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: medallion_data_pipeline.collection_customers.bronze_customers manual__2026-05-13T17:24:28+00:00 [queued]>
+[2026-05-19T09:57:54.105+0000] {taskinstance.py:2306} INFO - Starting attempt 6 of 8
+[2026-05-19T09:57:54.201+0000] {taskinstance.py:2330} INFO - Executing <Task(PythonOperator): collection_customers.bronze_customers> on 2026-05-13 17:24:28+00:00
+[2026-05-19T09:57:54.252+0000] {standard_task_runner.py:90} INFO - Running: ['***', 'tasks', 'run', 'medallion_data_pipeline', 'collection_customers.bronze_customers', 'manual__2026-05-13T17:24:28+00:00', '--job-id', '239', '--raw', '--subdir', 'DAGS_FOLDER/medallion_pipeline_dag.py', '--cfg-path', '/tmp/tmp2_kdyc47']
+[2026-05-19T09:57:54.270+0000] {standard_task_runner.py:91} INFO - Job 239: Subtask collection_customers.bronze_customers
+[2026-05-19T09:57:54.279+0000] {logging_mixin.py:188} WARNING - /home/***/.local/lib/python3.12/site-packages/***/task/task_runner/standard_task_runner.py:61 DeprecationWarning: This process (pid=5696) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2026-05-19T09:57:54.280+0000] {standard_task_runner.py:63} INFO - Started process 5701 to run task
+[2026-05-19T09:57:54.547+0000] {task_command.py:426} INFO - Running <TaskInstance: medallion_data_pipeline.collection_customers.bronze_customers manual__2026-05-13T17:24:28+00:00 [running]> on host d33ed7b3f5d7
+[2026-05-19T09:57:55.023+0000] {taskinstance.py:2648} INFO - Exporting env vars: AIRFLOW_CTX_DAG_EMAIL='data-engineering@company.com' AIRFLOW_CTX_DAG_OWNER='data-engineering' AIRFLOW_CTX_DAG_ID='medallion_data_pipeline' AIRFLOW_CTX_TASK_ID='collection_customers.bronze_customers' AIRFLOW_CTX_EXECUTION_DATE='2026-05-13T17:24:28+00:00' AIRFLOW_CTX_TRY_NUMBER='6' AIRFLOW_CTX_DAG_RUN_ID='manual__2026-05-13T17:24:28+00:00'
+[2026-05-19T09:57:55.024+0000] {taskinstance.py:430} INFO - ::endgroup::
+[2026-05-19T09:57:55.230+0000] {logging_mixin.py:188} INFO - CMD[0] = /home/***/.local/lib/python3.12/site-packages/pyspark/bin/spark-submit | TYPE = <class 'str'>
+[2026-05-19T09:57:55.234+0000] {logging_mixin.py:188} INFO - CMD[1] = --master | TYPE = <class 'str'>
+[2026-05-19T09:57:55.234+0000] {logging_mixin.py:188} INFO - CMD[2] = local[2] | TYPE = <class 'str'>
+[2026-05-19T09:57:55.235+0000] {logging_mixin.py:188} INFO - CMD[3] = --deploy-mode | TYPE = <class 'str'>
+[2026-05-19T09:57:55.235+0000] {logging_mixin.py:188} INFO - CMD[4] = client | TYPE = <class 'str'>
+[2026-05-19T09:57:55.240+0000] {logging_mixin.py:188} INFO - CMD[5] = --executor-memory | TYPE = <class 'str'>
+[2026-05-19T09:57:55.243+0000] {logging_mixin.py:188} INFO - CMD[6] = 1g | TYPE = <class 'str'>
+[2026-05-19T09:57:55.243+0000] {logging_mixin.py:188} INFO - CMD[7] = --driver-memory | TYPE = <class 'str'>
+[2026-05-19T09:57:55.243+0000] {logging_mixin.py:188} INFO - CMD[8] = 1g | TYPE = <class 'str'>
+[2026-05-19T09:57:55.244+0000] {logging_mixin.py:188} INFO - CMD[9] = --executor-cores | TYPE = <class 'str'>
+[2026-05-19T09:57:55.244+0000] {logging_mixin.py:188} INFO - CMD[10] = 1 | TYPE = <class 'str'>
+[2026-05-19T09:57:55.244+0000] {logging_mixin.py:188} INFO - CMD[11] = --packages | TYPE = <class 'str'>
+[2026-05-19T09:57:55.252+0000] {logging_mixin.py:188} INFO - CMD[12] = org.mongodb.spark:mongo-spark-connector_2.12:10.3.0,org.apache.spark:spark-avro_2.12:3.5.0 | TYPE = <class 'str'>
+[2026-05-19T09:57:55.253+0000] {logging_mixin.py:188} INFO - CMD[13] = --py-files | TYPE = <class 'str'>
+[2026-05-19T09:57:55.253+0000] {logging_mixin.py:188} INFO - CMD[14] = /opt/medallion_pipeline/spark/utils.zip | TYPE = <class 'str'>
+[2026-05-19T09:57:55.254+0000] {logging_mixin.py:188} INFO - CMD[15] = /opt/medallion_pipeline/spark/jobs/bronze_ingestion.py | TYPE = <class 'str'>
+[2026-05-19T09:57:55.254+0000] {logging_mixin.py:188} INFO - CMD[16] = --collection | TYPE = <class 'str'>
+[2026-05-19T09:57:55.254+0000] {logging_mixin.py:188} INFO - CMD[17] = customers | TYPE = <class 'str'>
+[2026-05-19T09:57:55.260+0000] {logging_mixin.py:188} INFO - CMD[18] = --run-id | TYPE = <class 'str'>
+[2026-05-19T09:57:55.261+0000] {logging_mixin.py:188} INFO - CMD[19] = ec8cdb1a-9762-4e36-82cb-95c1500e845a | TYPE = <class 'str'>
+[2026-05-19T09:57:55.261+0000] {logging_mixin.py:188} INFO - CMD[20] = --dag-id | TYPE = <class 'str'>
+[2026-05-19T09:57:55.264+0000] {logging_mixin.py:188} INFO - CMD[21] = medallion_data_pipeline | TYPE = <class 'str'>
+[2026-05-19T09:57:55.264+0000] {logging_mixin.py:188} INFO - CMD[22] = --task-id | TYPE = <class 'str'>
+[2026-05-19T09:57:55.264+0000] {logging_mixin.py:188} INFO - CMD[23] = collection_customers.bronze_customers | TYPE = <class 'str'>
+[2026-05-19T09:57:55.272+0000] {logging_mixin.py:188} INFO - CMD[24] = --upper-bound | TYPE = <class 'str'>
+[2026-05-19T09:57:55.272+0000] {logging_mixin.py:188} INFO - CMD[25] = 2026-05-13T23:59:59 | TYPE = <class 'str'>
+[2026-05-19T09:57:55.273+0000] {medallion_pipeline_dag.py:81} INFO - Executing: /home/***/.local/lib/python3.12/site-packages/pyspark/bin/spark-submit --master local[2] --deploy-mode client --executor-memory 1g --driver-memory 1g --executor-cores 1 --packages org.mongodb.spark:mongo-spark-connector_2.12:10.3.0,org.apache.spark:spark-avro_2.12:3.5.0 --py-files /opt/medallion_pipeline/spark/utils.zip /opt/medallion_pipeline/spark/jobs/bronze_ingestion.py --collection customers --run-id ec8cdb1a-9762-4e36-82cb-95c1500e845a --dag-id medallion_data_pipeline --task-id collection_customers.bronze_customers --upper-bound 2026-05-13T23:59:59
+[2026-05-19T10:00:03.675+0000] {medallion_pipeline_dag.py:83} INFO - STDOUT:
+:: loading settings :: url = jar:file:/home/***/.local/lib/python3.12/site-packages/pyspark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+2026-05-19 09:58:30,622 | INFO | utils.spark_session | Initialising SparkSession: Bronze_customers | master=local[2]
+2026-05-19 09:58:46,767 | INFO | utils.spark_session | SparkSession created | version=3.5.1
+2026-05-19 09:58:46,846 | INFO | bronze_ingestion | Extracting [customers] | watermark_col=updated_at | window=[2026-05-19 23:59:59 → 2026-05-13 23:59:59]
+2026-05-19 09:59:24,072 | INFO | bronze_ingestion | Extracted 300 records from [customers]
+2026-05-19 09:59:58,835 | INFO | bronze_ingestion | Written bronze data → hdfs://namenode:9000/data-lake/bronze/customers/load_date=2026-05-19
+2026-05-19 09:59:58,843 | INFO | bronze_ingestion | [customers] Watermark advanced to 2026-05-13 23:59:59
+2026-05-19 09:59:58,856 | INFO | bronze_ingestion | Result: {'collection': 'customers', 'records_extracted': 300, 'records_loaded': 300, 'records_failed': 0, 'status': 'SUCCESS', 'output_path': 'hdfs://namenode:9000/data-lake/bronze/customers/load_date=2026-05-19', 'error': None}
+2026-05-19 09:59:59,493 | INFO | utils.spark_session | SparkSession stopped.
+
+[2026-05-19T10:00:03.678+0000] {python.py:237} INFO - Done. Returned value was: None
+[2026-05-19T10:00:03.678+0000] {taskinstance.py:441} INFO - ::group::Post task execution logs
+[2026-05-19T10:00:03.709+0000] {taskinstance.py:1206} INFO - Marking task as SUCCESS. dag_id=medallion_data_pipeline, task_id=collection_customers.bronze_customers, run_id=manual__2026-05-13T17:24:28+00:00, execution_date=20260513T172428, start_date=20260519T095754, end_date=20260519T100003
+[2026-05-19T10:00:03.760+0000] {local_task_job_runner.py:240} INFO - Task exited with return code 0
+[2026-05-19T10:00:03.823+0000] {taskinstance.py:3503} INFO - 1 downstream tasks scheduled from follow-on schedule check
+[2026-05-19T10:00:03.826+0000] {local_task_job_runner.py:222} INFO - ::endgroup::

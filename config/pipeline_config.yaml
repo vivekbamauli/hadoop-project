@@ -1,0 +1,102 @@
+airflow:
+  alert_emails:
+  - data-engineering@company.com
+  catchup: false
+  concurrency: 4
+  dag_schedule: 0 2 * * *
+  email_alerts: true
+  max_active_runs: 1
+  retries: 3
+  retry_delay_minutes: 5
+collections:
+- active: true
+  bronze_path: hdfs://namenode:9000/data-lake/bronze/customers
+  gold_path: hdfs://namenode:9000/data-lake/gold/customers
+  name: customers
+  primary_key: customer_id
+  scd_type: 2
+  silver_path: hdfs://namenode:9000/data-lake/silver/customers
+  watermark_column: updated_at
+- active: true
+  bronze_path: hdfs://namenode:9000/data-lake/bronze/orders
+  gold_path: hdfs://namenode:9000/data-lake/gold/orders
+  name: orders
+  primary_key: order_id
+  scd_type: 1
+  silver_path: hdfs://namenode:9000/data-lake/silver/orders
+  watermark_column: updated_at
+- active: true
+  bronze_path: hdfs://namenode:9000/data-lake/bronze/products
+  gold_path: hdfs://namenode:9000/data-lake/gold/products
+  name: products
+  primary_key: product_id
+  scd_type: 2
+  silver_path: hdfs://namenode:9000/data-lake/silver/products
+  watermark_column: updated_at
+- active: true
+  bronze_path: hdfs://namenode:9000/data-lake/bronze/payments
+  gold_path: hdfs://namenode:9000/data-lake/gold/payments
+  name: payments
+  primary_key: payment_id
+  scd_type: 1
+  silver_path: hdfs://namenode:9000/data-lake/silver/payments
+  watermark_column: created_at
+- active: true
+  bronze_path: hdfs://namenode:9000/data-lake/bronze/reviews
+  gold_path: hdfs://namenode:9000/data-lake/gold/reviews
+  name: reviews
+  primary_key: review_id
+  scd_type: 1
+  silver_path: hdfs://namenode:9000/data-lake/silver/reviews
+  watermark_column: created_at
+hdfs:
+  base_path: hdfs://namenode:9000/data-lake
+  block_size_mb: 128
+  bronze_path: hdfs://namenode:9000/data-lake/bronze
+  gold_path: hdfs://namenode:9000/data-lake/gold
+  namenode_host: namenode
+  namenode_port: 9000
+  replication_factor: 3
+  silver_path: hdfs://namenode:9000/data-lake/silver
+hive:
+  database: medallion
+  metastore_uri: "mongodb://admin:admin123@medallion-mongodb:27017/?authSource=admin"
+  warehouse_dir: /user/hive/warehouse
+logging:
+  backup_count: 5
+  format: '%(asctime)s | %(levelname)s | %(name)s | %(message)s'
+  level: INFO
+  log_dir: /var/log/medallion_pipeline
+  max_bytes: 10485760
+mongodb:
+  auth_source: admin
+  connect_timeout_ms: 30000
+  database: enterprise_db
+  read_preference: secondaryPreferred
+  server_selection_timeout_ms: 30000
+  uri: "mongodb://admin:admin123@medallion-mongodb:27017/?authSource=admin"
+postgresql:
+  database: pipeline_metadata
+  host: postgres
+  max_overflow: 10
+  password: pipeline_pass
+  pool_size: 5
+  port: 5432
+  schema: public
+  username: pipeline_user
+project:
+  environment: development
+  name: medallion_data_pipeline
+  version: 1.0.0
+spark:
+  app_name: MedallionPipeline
+  driver_memory: 2g
+  executor_cores: 2
+  executor_memory: 4g
+  master: "local[2]"
+  mongodb_connector_version: 10.3.0
+  num_executors: 4
+  packages:
+  - org.mongodb.spark:mongo-spark-connector_2.12:10.3.0
+  - org.apache.spark:spark-avro_2.12:3.5.0
+  shuffle_partitions: 200

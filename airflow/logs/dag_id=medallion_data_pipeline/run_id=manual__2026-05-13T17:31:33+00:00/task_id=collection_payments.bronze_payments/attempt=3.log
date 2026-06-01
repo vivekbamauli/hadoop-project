@@ -1,0 +1,153 @@
+[2026-05-15T01:15:27.916+0000] {local_task_job_runner.py:120} INFO - ::group::Pre task execution logs
+[2026-05-15T01:15:28.021+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: medallion_data_pipeline.collection_payments.bronze_payments manual__2026-05-13T17:31:33+00:00 [queued]>
+[2026-05-15T01:15:28.042+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: medallion_data_pipeline.collection_payments.bronze_payments manual__2026-05-13T17:31:33+00:00 [queued]>
+[2026-05-15T01:15:28.043+0000] {taskinstance.py:2306} INFO - Starting attempt 3 of 4
+[2026-05-15T01:15:28.071+0000] {taskinstance.py:2330} INFO - Executing <Task(PythonOperator): collection_payments.bronze_payments> on 2026-05-13 17:31:33+00:00
+[2026-05-15T01:15:28.095+0000] {standard_task_runner.py:90} INFO - Running: ['***', 'tasks', 'run', 'medallion_data_pipeline', 'collection_payments.bronze_payments', 'manual__2026-05-13T17:31:33+00:00', '--job-id', '108', '--raw', '--subdir', 'DAGS_FOLDER/medallion_pipeline_dag.py', '--cfg-path', '/tmp/tmpylxkuom9']
+[2026-05-15T01:15:28.099+0000] {standard_task_runner.py:91} INFO - Job 108: Subtask collection_payments.bronze_payments
+[2026-05-15T01:15:28.101+0000] {logging_mixin.py:188} WARNING - /home/***/.local/lib/python3.12/site-packages/***/task/task_runner/standard_task_runner.py:61 DeprecationWarning: This process (pid=874) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2026-05-15T01:15:28.102+0000] {standard_task_runner.py:63} INFO - Started process 875 to run task
+[2026-05-15T01:15:28.244+0000] {task_command.py:426} INFO - Running <TaskInstance: medallion_data_pipeline.collection_payments.bronze_payments manual__2026-05-13T17:31:33+00:00 [running]> on host c4173269d1f1
+[2026-05-15T01:15:28.479+0000] {taskinstance.py:2648} INFO - Exporting env vars: AIRFLOW_CTX_DAG_EMAIL='data-engineering@company.com' AIRFLOW_CTX_DAG_OWNER='data-engineering' AIRFLOW_CTX_DAG_ID='medallion_data_pipeline' AIRFLOW_CTX_TASK_ID='collection_payments.bronze_payments' AIRFLOW_CTX_EXECUTION_DATE='2026-05-13T17:31:33+00:00' AIRFLOW_CTX_TRY_NUMBER='3' AIRFLOW_CTX_DAG_RUN_ID='manual__2026-05-13T17:31:33+00:00'
+[2026-05-15T01:15:28.481+0000] {taskinstance.py:430} INFO - ::endgroup::
+[2026-05-15T01:15:28.554+0000] {logging_mixin.py:188} INFO - CMD[0] = /home/***/.local/lib/python3.12/site-packages/pyspark/bin/spark-submit | TYPE = <class 'str'>
+[2026-05-15T01:15:28.555+0000] {logging_mixin.py:188} INFO - CMD[1] = --master | TYPE = <class 'str'>
+[2026-05-15T01:15:28.555+0000] {logging_mixin.py:188} INFO - CMD[2] = spark://spark-master:7077 | TYPE = <class 'str'>
+[2026-05-15T01:15:28.555+0000] {logging_mixin.py:188} INFO - CMD[3] = --deploy-mode | TYPE = <class 'str'>
+[2026-05-15T01:15:28.557+0000] {logging_mixin.py:188} INFO - CMD[4] = client | TYPE = <class 'str'>
+[2026-05-15T01:15:28.557+0000] {logging_mixin.py:188} INFO - CMD[5] = --executor-memory | TYPE = <class 'str'>
+[2026-05-15T01:15:28.558+0000] {logging_mixin.py:188} INFO - CMD[6] = 4g | TYPE = <class 'str'>
+[2026-05-15T01:15:28.558+0000] {logging_mixin.py:188} INFO - CMD[7] = --driver-memory | TYPE = <class 'str'>
+[2026-05-15T01:15:28.558+0000] {logging_mixin.py:188} INFO - CMD[8] = 2g | TYPE = <class 'str'>
+[2026-05-15T01:15:28.559+0000] {logging_mixin.py:188} INFO - CMD[9] = --executor-cores | TYPE = <class 'str'>
+[2026-05-15T01:15:28.559+0000] {logging_mixin.py:188} INFO - CMD[10] = 2 | TYPE = <class 'str'>
+[2026-05-15T01:15:28.560+0000] {logging_mixin.py:188} INFO - CMD[11] = --num-executors | TYPE = <class 'str'>
+[2026-05-15T01:15:28.560+0000] {logging_mixin.py:188} INFO - CMD[12] = 4 | TYPE = <class 'str'>
+[2026-05-15T01:15:28.560+0000] {logging_mixin.py:188} INFO - CMD[13] = --packages | TYPE = <class 'str'>
+[2026-05-15T01:15:28.560+0000] {logging_mixin.py:188} INFO - CMD[14] = org.mongodb.spark:mongo-spark-connector_2.12:10.3.0,org.apache.spark:spark-avro_2.12:3.5.0 | TYPE = <class 'str'>
+[2026-05-15T01:15:28.561+0000] {logging_mixin.py:188} INFO - CMD[15] = --py-files | TYPE = <class 'str'>
+[2026-05-15T01:15:28.561+0000] {logging_mixin.py:188} INFO - CMD[16] = /opt/medallion_pipeline/spark/utils.zip | TYPE = <class 'str'>
+[2026-05-15T01:15:28.561+0000] {logging_mixin.py:188} INFO - CMD[17] = /opt/medallion_pipeline/spark/jobs/bronze_ingestion.py | TYPE = <class 'str'>
+[2026-05-15T01:15:28.561+0000] {logging_mixin.py:188} INFO - CMD[18] = --collection | TYPE = <class 'str'>
+[2026-05-15T01:15:28.562+0000] {logging_mixin.py:188} INFO - CMD[19] = payments | TYPE = <class 'str'>
+[2026-05-15T01:15:28.562+0000] {logging_mixin.py:188} INFO - CMD[20] = --run-id | TYPE = <class 'str'>
+[2026-05-15T01:15:28.562+0000] {logging_mixin.py:188} INFO - CMD[21] = 5ee50c19-39c7-4547-a2e9-36ff49144a2f | TYPE = <class 'str'>
+[2026-05-15T01:15:28.562+0000] {logging_mixin.py:188} INFO - CMD[22] = --dag-id | TYPE = <class 'str'>
+[2026-05-15T01:15:28.562+0000] {logging_mixin.py:188} INFO - CMD[23] = medallion_data_pipeline | TYPE = <class 'str'>
+[2026-05-15T01:15:28.563+0000] {logging_mixin.py:188} INFO - CMD[24] = --task-id | TYPE = <class 'str'>
+[2026-05-15T01:15:28.563+0000] {logging_mixin.py:188} INFO - CMD[25] = collection_payments.bronze_payments | TYPE = <class 'str'>
+[2026-05-15T01:15:28.563+0000] {logging_mixin.py:188} INFO - CMD[26] = --upper-bound | TYPE = <class 'str'>
+[2026-05-15T01:15:28.563+0000] {logging_mixin.py:188} INFO - CMD[27] = 2026-05-13T23:59:59 | TYPE = <class 'str'>
+[2026-05-15T01:15:28.563+0000] {medallion_pipeline_dag.py:81} INFO - Executing: /home/***/.local/lib/python3.12/site-packages/pyspark/bin/spark-submit --master spark://spark-master:7077 --deploy-mode client --executor-memory 4g --driver-memory 2g --executor-cores 2 --num-executors 4 --packages org.mongodb.spark:mongo-spark-connector_2.12:10.3.0,org.apache.spark:spark-avro_2.12:3.5.0 --py-files /opt/medallion_pipeline/spark/utils.zip /opt/medallion_pipeline/spark/jobs/bronze_ingestion.py --collection payments --run-id 5ee50c19-39c7-4547-a2e9-36ff49144a2f --dag-id medallion_data_pipeline --task-id collection_payments.bronze_payments --upper-bound 2026-05-13T23:59:59
+[2026-05-15T01:16:13.592+0000] {medallion_pipeline_dag.py:83} INFO - STDOUT:
+.sql.connector.MongoTableProvider.inferSchema(MongoTableProvider.java:60)
+	at org.apache.spark.sql.execution.datasources.v2.DataSourceV2Utils$.getTableFromProvider(DataSourceV2Utils.scala:90)
+	at org.apache.spark.sql.execution.datasources.v2.DataSourceV2Utils$.loadV2Source(DataSourceV2Utils.scala:140)
+	at org.apache.spark.sql.DataFrameReader.$anonfun$load$1(DataFrameReader.scala:210)
+	at scala.Option.flatMap(Option.scala:271)
+	at org.apache.spark.sql.DataFrameReader.load(DataFrameReader.scala:208)
+	at org.apache.spark.sql.DataFrameReader.load(DataFrameReader.scala:172)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)
+	at py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+	at py4j.Gateway.invoke(Gateway.java:282)
+	at py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)
+	at py4j.commands.CallCommand.execute(CallCommand.java:79)
+	at py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+	at py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+
+2026-05-15 01:16:12,404 | INFO | bronze_ingestion | Result: {'collection': 'payments', 'records_extracted': 0, 'records_loaded': 0, 'records_failed': 0, 'status': 'FAILED', 'output_path': None, 'error': 'An error occurred while calling o62.load.\n: com.mongodb.MongoTimeoutException: Timed out after 30000 ms while waiting to connect. Client view of cluster state is {type=UNKNOWN, servers=[{address=172.18.0.3:27017, type=UNKNOWN, state=CONNECTING, exception={com.mongodb.MongoSocketOpenException: Exception opening socket}, caused by {java.net.ConnectException: Connection refused}}]\n\tat com.mongodb.internal.connection.BaseCluster.getDescription(BaseCluster.java:184)\n\tat com.mongodb.internal.connection.SingleServerCluster.getDescription(SingleServerCluster.java:46)\n\tat com.mongodb.client.internal.MongoClientDelegate.getConnectedClusterDescription(MongoClientDelegate.java:144)\n\tat com.mongodb.client.internal.MongoClientDelegate.createClientSession(MongoClientDelegate.java:101)\n\tat com.mongodb.client.internal.MongoClientDelegate$DelegateOperationExecutor.getClientSession(MongoClientDelegate.java:291)\n\tat com.mongodb.client.internal.MongoClientDelegate$DelegateOperationExecutor.execute(MongoClientDelegate.java:183)\n\tat com.mongodb.client.internal.MongoIterableImpl.execute(MongoIterableImpl.java:133)\n\tat com.mongodb.client.internal.MongoIterableImpl.iterator(MongoIterableImpl.java:90)\n\tat com.mongodb.client.internal.MongoIterableImpl.forEach(MongoIterableImpl.java:119)\n\tat com.mongodb.client.internal.MongoIterableImpl.into(MongoIterableImpl.java:128)\n\tat com.mongodb.spark.sql.connector.schema.InferSchema.lambda$inferSchema$0(InferSchema.java:104)\n\tat com.mongodb.spark.sql.connector.config.AbstractMongoConfig.withClient(AbstractMongoConfig.java:182)\n\tat com.mongodb.spark.sql.connector.config.ReadConfig.withClient(ReadConfig.java:45)\n\tat com.mongodb.spark.sql.connector.schema.InferSchema.inferSchema(InferSchema.java:81)\n\tat com.mongodb.spark.sql.connector.MongoTableProvider.inferSchema(MongoTableProvider.java:60)\n\tat org.apache.spark.sql.execution.datasources.v2.DataSourceV2Utils$.getTableFromProvider(DataSourceV2Utils.scala:90)\n\tat org.apache.spark.sql.execution.datasources.v2.DataSourceV2Utils$.loadV2Source(DataSourceV2Utils.scala:140)\n\tat org.apache.spark.sql.DataFrameReader.$anonfun$load$1(DataFrameReader.scala:210)\n\tat scala.Option.flatMap(Option.scala:271)\n\tat org.apache.spark.sql.DataFrameReader.load(DataFrameReader.scala:208)\n\tat org.apache.spark.sql.DataFrameReader.load(DataFrameReader.scala:172)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)\n\tat py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)\n\tat py4j.Gateway.invoke(Gateway.java:282)\n\tat py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)\n\tat py4j.commands.CallCommand.execute(CallCommand.java:79)\n\tat py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)\n\tat py4j.ClientServerConnection.run(ClientServerConnection.java:106)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n'}
+2026-05-15 01:16:13,212 | INFO | utils.spark_session | SparkSession stopped.
+
+[2026-05-15T01:16:13.593+0000] {medallion_pipeline_dag.py:85} ERROR - STDERR:
+ JAR file:///root/.ivy2/jars/org.tukaani_xz-1.9.jar at spark://c4173269d1f1:33837/jars/org.tukaani_xz-1.9.jar with timestamp 1778807737216
+26/05/15 01:15:38 INFO SparkContext: Added file file:///opt/medallion_pipeline/spark/utils.zip at spark://c4173269d1f1:33837/files/utils.zip with timestamp 1778807737216
+26/05/15 01:15:38 INFO Utils: Copying /opt/medallion_pipeline/spark/utils.zip to /tmp/spark-a055ac8a-ad2a-49e8-af18-bc543879e34f/userFiles-8b7b8bc8-ce99-4fe3-a691-bf0e83805629/utils.zip
+26/05/15 01:15:38 INFO SparkContext: Added file file:///root/.ivy2/jars/org.mongodb.spark_mongo-spark-connector_2.12-10.3.0.jar at spark://c4173269d1f1:33837/files/org.mongodb.spark_mongo-spark-connector_2.12-10.3.0.jar with timestamp 1778807737216
+26/05/15 01:15:38 INFO Utils: Copying /root/.ivy2/jars/org.mongodb.spark_mongo-spark-connector_2.12-10.3.0.jar to /tmp/spark-a055ac8a-ad2a-49e8-af18-bc543879e34f/userFiles-8b7b8bc8-ce99-4fe3-a691-bf0e83805629/org.mongodb.spark_mongo-spark-connector_2.12-10.3.0.jar
+26/05/15 01:15:38 INFO SparkContext: Added file file:///root/.ivy2/jars/org.apache.spark_spark-avro_2.12-3.5.0.jar at spark://c4173269d1f1:33837/files/org.apache.spark_spark-avro_2.12-3.5.0.jar with timestamp 1778807737216
+26/05/15 01:15:38 INFO Utils: Copying /root/.ivy2/jars/org.apache.spark_spark-avro_2.12-3.5.0.jar to /tmp/spark-a055ac8a-ad2a-49e8-af18-bc543879e34f/userFiles-8b7b8bc8-ce99-4fe3-a691-bf0e83805629/org.apache.spark_spark-avro_2.12-3.5.0.jar
+26/05/15 01:15:38 INFO SparkContext: Added file file:///root/.ivy2/jars/org.mongodb_mongodb-driver-sync-4.8.2.jar at spark://c4173269d1f1:33837/files/org.mongodb_mongodb-driver-sync-4.8.2.jar with timestamp 1778807737216
+26/05/15 01:15:38 INFO Utils: Copying /root/.ivy2/jars/org.mongodb_mongodb-driver-sync-4.8.2.jar to /tmp/spark-a055ac8a-ad2a-49e8-af18-bc543879e34f/userFiles-8b7b8bc8-ce99-4fe3-a691-bf0e83805629/org.mongodb_mongodb-driver-sync-4.8.2.jar
+26/05/15 01:15:38 INFO SparkContext: Added file file:///root/.ivy2/jars/org.mongodb_bson-4.8.2.jar at spark://c4173269d1f1:33837/files/org.mongodb_bson-4.8.2.jar with timestamp 1778807737216
+26/05/15 01:15:38 INFO Utils: Copying /root/.ivy2/jars/org.mongodb_bson-4.8.2.jar to /tmp/spark-a055ac8a-ad2a-49e8-af18-bc543879e34f/userFiles-8b7b8bc8-ce99-4fe3-a691-bf0e83805629/org.mongodb_bson-4.8.2.jar
+26/05/15 01:15:38 INFO SparkContext: Added file file:///root/.ivy2/jars/org.mongodb_mongodb-driver-core-4.8.2.jar at spark://c4173269d1f1:33837/files/org.mongodb_mongodb-driver-core-4.8.2.jar with timestamp 1778807737216
+26/05/15 01:15:38 INFO Utils: Copying /root/.ivy2/jars/org.mongodb_mongodb-driver-core-4.8.2.jar to /tmp/spark-a055ac8a-ad2a-49e8-af18-bc543879e34f/userFiles-8b7b8bc8-ce99-4fe3-a691-bf0e83805629/org.mongodb_mongodb-driver-core-4.8.2.jar
+26/05/15 01:15:38 INFO SparkContext: Added file file:///root/.ivy2/jars/org.mongodb_bson-record-codec-4.8.2.jar at spark://c4173269d1f1:33837/files/org.mongodb_bson-record-codec-4.8.2.jar with timestamp 1778807737216
+26/05/15 01:15:38 INFO Utils: Copying /root/.ivy2/jars/org.mongodb_bson-record-codec-4.8.2.jar to /tmp/spark-a055ac8a-ad2a-49e8-af18-bc543879e34f/userFiles-8b7b8bc8-ce99-4fe3-a691-bf0e83805629/org.mongodb_bson-record-codec-4.8.2.jar
+26/05/15 01:15:38 INFO SparkContext: Added file file:///root/.ivy2/jars/org.tukaani_xz-1.9.jar at spark://c4173269d1f1:33837/files/org.tukaani_xz-1.9.jar with timestamp 1778807737216
+26/05/15 01:15:38 INFO Utils: Copying /root/.ivy2/jars/org.tukaani_xz-1.9.jar to /tmp/spark-a055ac8a-ad2a-49e8-af18-bc543879e34f/userFiles-8b7b8bc8-ce99-4fe3-a691-bf0e83805629/org.tukaani_xz-1.9.jar
+26/05/15 01:15:38 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://spark-master:7077...
+26/05/15 01:15:38 INFO TransportClientFactory: Successfully created connection to spark-master/172.18.0.5:7077 after 47 ms (0 ms spent in bootstraps)
+26/05/15 01:15:39 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20260515011539-0005
+26/05/15 01:15:39 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 41001.
+26/05/15 01:15:39 INFO NettyBlockTransferService: Server created on c4173269d1f1:41001
+26/05/15 01:15:39 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/05/15 01:15:39 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, c4173269d1f1, 41001, None)
+26/05/15 01:15:39 INFO BlockManagerMasterEndpoint: Registering block manager c4173269d1f1:41001 with 1048.8 MiB RAM, BlockManagerId(driver, c4173269d1f1, 41001, None)
+26/05/15 01:15:39 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, c4173269d1f1, 41001, None)
+26/05/15 01:15:39 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, c4173269d1f1, 41001, None)
+26/05/15 01:15:39 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+
+[2026-05-15T01:16:13.593+0000] {taskinstance.py:441} INFO - ::group::Post task execution logs
+[2026-05-15T01:16:13.594+0000] {taskinstance.py:2905} ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 465, in _execute_task
+    result = _execute_callable(context=context, **execute_callable_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 432, in _execute_callable
+    return execute_callable(context=context, **execute_callable_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/baseoperator.py", line 401, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/python.py", line 235, in execute
+    return_value = self.execute_callable()
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/python.py", line 252, in execute_callable
+    return self.python_callable(*self.op_args, **self.op_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/dags/medallion_pipeline_dag.py", line 122, in bronze_ingestion_task
+    _spark_submit(script, [
+  File "/opt/airflow/dags/medallion_pipeline_dag.py", line 86, in _spark_submit
+    raise RuntimeError(
+RuntimeError: spark-submit failed (rc=1): 6
+26/05/15 01:15:38 INFO Utils: Copying /root/.ivy2/jars/org.mongodb_bson-record-codec-4.8.2.jar to /tmp/spark-a055ac8a-ad2a-49e8-af18-bc543879e34f/userFiles-8b7b8bc8-ce99-4fe3-a691-bf0e83805629/org.mongodb_bson-record-codec-4.8.2.jar
+26/05/15 01:15:38 INFO SparkContext: Added file file:///root/.ivy2/jars/org.tukaani_xz-1.9.jar at spark://c4173269d1f1:33837/files/org.tukaani_xz-1.9.jar with timestamp 1778807737216
+26/05/15 01:15:38 INFO Utils: Copying /root/.ivy2/jars/org.tukaani_xz-1.9.jar to /tmp/spark-a055ac8a-ad2a-49e8-af18-bc543879e34f/userFiles-8b7b8bc8-ce99-4fe3-a691-bf0e83805629/org.tukaani_xz-1.9.jar
+26/05/15 01:15:38 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://spark-master:7077...
+26/05/15 01:15:38 INFO TransportClientFactory: Successfully created connection to spark-master/172.18.0.5:7077 after 47 ms (0 ms spent in bootstraps)
+26/05/15 01:15:39 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20260515011539-0005
+26/05/15 01:15:39 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 41001.
+26/05/15 01:15:39 INFO NettyBlockTransferService: Server created on c4173269d1f1:41001
+26/05/15 01:15:39 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/05/15 01:15:39 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, c4173269d1f1, 41001, None)
+26/05/15 01:15:39 INFO BlockManagerMasterEndpoint: Registering block manager c4173269d1f1:41001 with 1048.8 MiB RAM, BlockManagerId(driver, c4173269d1f1, 41001, None)
+26/05/15 01:15:39 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, c4173269d1f1, 41001, None)
+26/05/15 01:15:39 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, c4173269d1f1, 41001, None)
+26/05/15 01:15:39 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+
+[2026-05-15T01:16:13.633+0000] {taskinstance.py:1206} INFO - Marking task as UP_FOR_RETRY. dag_id=medallion_data_pipeline, task_id=collection_payments.bronze_payments, run_id=manual__2026-05-13T17:31:33+00:00, execution_date=20260513T173133, start_date=20260515T011528, end_date=20260515T011613
+[2026-05-15T01:16:13.686+0000] {standard_task_runner.py:110} ERROR - Failed to execute job 108 for task collection_payments.bronze_payments (spark-submit failed (rc=1): 6
+26/05/15 01:15:38 INFO Utils: Copying /root/.ivy2/jars/org.mongodb_bson-record-codec-4.8.2.jar to /tmp/spark-a055ac8a-ad2a-49e8-af18-bc543879e34f/userFiles-8b7b8bc8-ce99-4fe3-a691-bf0e83805629/org.mongodb_bson-record-codec-4.8.2.jar
+26/05/15 01:15:38 INFO SparkContext: Added file file:///root/.ivy2/jars/org.tukaani_xz-1.9.jar at spark://c4173269d1f1:33837/files/org.tukaani_xz-1.9.jar with timestamp 1778807737216
+26/05/15 01:15:38 INFO Utils: Copying /root/.ivy2/jars/org.tukaani_xz-1.9.jar to /tmp/spark-a055ac8a-ad2a-49e8-af18-bc543879e34f/userFiles-8b7b8bc8-ce99-4fe3-a691-bf0e83805629/org.tukaani_xz-1.9.jar
+26/05/15 01:15:38 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://spark-master:7077...
+26/05/15 01:15:38 INFO TransportClientFactory: Successfully created connection to spark-master/172.18.0.5:7077 after 47 ms (0 ms spent in bootstraps)
+26/05/15 01:15:39 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20260515011539-0005
+26/05/15 01:15:39 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 41001.
+26/05/15 01:15:39 INFO NettyBlockTransferService: Server created on c4173269d1f1:41001
+26/05/15 01:15:39 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/05/15 01:15:39 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, c4173269d1f1, 41001, None)
+26/05/15 01:15:39 INFO BlockManagerMasterEndpoint: Registering block manager c4173269d1f1:41001 with 1048.8 MiB RAM, BlockManagerId(driver, c4173269d1f1, 41001, None)
+26/05/15 01:15:39 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, c4173269d1f1, 41001, None)
+26/05/15 01:15:39 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, c4173269d1f1, 41001, None)
+26/05/15 01:15:39 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+; 875)
+[2026-05-15T01:16:13.743+0000] {local_task_job_runner.py:240} INFO - Task exited with return code 1
+[2026-05-15T01:16:13.875+0000] {taskinstance.py:3503} INFO - 0 downstream tasks scheduled from follow-on schedule check
+[2026-05-15T01:16:13.882+0000] {local_task_job_runner.py:222} INFO - ::endgroup::

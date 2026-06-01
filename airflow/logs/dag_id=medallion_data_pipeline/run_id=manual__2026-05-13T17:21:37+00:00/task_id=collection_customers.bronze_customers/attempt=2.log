@@ -1,0 +1,79 @@
+[2026-05-13T18:25:34.480+0000] {local_task_job_runner.py:120} INFO - ::group::Pre task execution logs
+[2026-05-13T18:25:34.532+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: medallion_data_pipeline.collection_customers.bronze_customers manual__2026-05-13T17:21:37+00:00 [queued]>
+[2026-05-13T18:25:34.545+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: medallion_data_pipeline.collection_customers.bronze_customers manual__2026-05-13T17:21:37+00:00 [queued]>
+[2026-05-13T18:25:34.545+0000] {taskinstance.py:2306} INFO - Starting attempt 2 of 4
+[2026-05-13T18:25:34.564+0000] {taskinstance.py:2330} INFO - Executing <Task(PythonOperator): collection_customers.bronze_customers> on 2026-05-13 17:21:37+00:00
+[2026-05-13T18:25:34.576+0000] {standard_task_runner.py:90} INFO - Running: ['***', 'tasks', 'run', 'medallion_data_pipeline', 'collection_customers.bronze_customers', 'manual__2026-05-13T17:21:37+00:00', '--job-id', '47', '--raw', '--subdir', 'DAGS_FOLDER/medallion_pipeline_dag.py', '--cfg-path', '/tmp/tmp9dp00qov']
+[2026-05-13T18:25:34.579+0000] {standard_task_runner.py:91} INFO - Job 47: Subtask collection_customers.bronze_customers
+[2026-05-13T18:25:34.581+0000] {logging_mixin.py:188} WARNING - /home/***/.local/lib/python3.12/site-packages/***/task/task_runner/standard_task_runner.py:61 DeprecationWarning: This process (pid=1536) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2026-05-13T18:25:34.582+0000] {standard_task_runner.py:63} INFO - Started process 1537 to run task
+[2026-05-13T18:25:34.665+0000] {task_command.py:426} INFO - Running <TaskInstance: medallion_data_pipeline.collection_customers.bronze_customers manual__2026-05-13T17:21:37+00:00 [running]> on host 354cf5da8360
+[2026-05-13T18:25:34.813+0000] {taskinstance.py:2648} INFO - Exporting env vars: AIRFLOW_CTX_DAG_EMAIL='data-engineering@company.com' AIRFLOW_CTX_DAG_OWNER='data-engineering' AIRFLOW_CTX_DAG_ID='medallion_data_pipeline' AIRFLOW_CTX_TASK_ID='collection_customers.bronze_customers' AIRFLOW_CTX_EXECUTION_DATE='2026-05-13T17:21:37+00:00' AIRFLOW_CTX_TRY_NUMBER='2' AIRFLOW_CTX_DAG_RUN_ID='manual__2026-05-13T17:21:37+00:00'
+[2026-05-13T18:25:34.814+0000] {taskinstance.py:430} INFO - ::endgroup::
+[2026-05-13T18:25:34.862+0000] {logging_mixin.py:188} INFO - CMD[0] = /opt/spark/bin/spark-submit | TYPE = <class 'str'>
+[2026-05-13T18:25:34.863+0000] {logging_mixin.py:188} INFO - CMD[1] = --master | TYPE = <class 'str'>
+[2026-05-13T18:25:34.863+0000] {logging_mixin.py:188} INFO - CMD[2] = yarn | TYPE = <class 'str'>
+[2026-05-13T18:25:34.863+0000] {logging_mixin.py:188} INFO - CMD[3] = --deploy-mode | TYPE = <class 'str'>
+[2026-05-13T18:25:34.864+0000] {logging_mixin.py:188} INFO - CMD[4] = client | TYPE = <class 'str'>
+[2026-05-13T18:25:34.864+0000] {logging_mixin.py:188} INFO - CMD[5] = --executor-memory | TYPE = <class 'str'>
+[2026-05-13T18:25:34.868+0000] {logging_mixin.py:188} INFO - CMD[6] = 4g | TYPE = <class 'str'>
+[2026-05-13T18:25:34.868+0000] {logging_mixin.py:188} INFO - CMD[7] = --driver-memory | TYPE = <class 'str'>
+[2026-05-13T18:25:34.869+0000] {logging_mixin.py:188} INFO - CMD[8] = 2g | TYPE = <class 'str'>
+[2026-05-13T18:25:34.869+0000] {logging_mixin.py:188} INFO - CMD[9] = --executor-cores | TYPE = <class 'str'>
+[2026-05-13T18:25:34.869+0000] {logging_mixin.py:188} INFO - CMD[10] = 2 | TYPE = <class 'str'>
+[2026-05-13T18:25:34.869+0000] {logging_mixin.py:188} INFO - CMD[11] = --num-executors | TYPE = <class 'str'>
+[2026-05-13T18:25:34.870+0000] {logging_mixin.py:188} INFO - CMD[12] = 4 | TYPE = <class 'str'>
+[2026-05-13T18:25:34.870+0000] {logging_mixin.py:188} INFO - CMD[13] = --packages | TYPE = <class 'str'>
+[2026-05-13T18:25:34.870+0000] {logging_mixin.py:188} INFO - CMD[14] = org.mongodb.spark:mongo-spark-connector_2.12:10.3.0,org.apache.spark:spark-avro_2.12:3.5.0 | TYPE = <class 'str'>
+[2026-05-13T18:25:34.870+0000] {logging_mixin.py:188} INFO - CMD[15] = --py-files | TYPE = <class 'str'>
+[2026-05-13T18:25:34.871+0000] {logging_mixin.py:188} INFO - CMD[16] = /opt/medallion_pipeline/spark/utils.zip | TYPE = <class 'str'>
+[2026-05-13T18:25:34.871+0000] {logging_mixin.py:188} INFO - CMD[17] = /opt/medallion_pipeline/spark/jobs/bronze_ingestion.py | TYPE = <class 'str'>
+[2026-05-13T18:25:34.871+0000] {logging_mixin.py:188} INFO - CMD[18] = --collection | TYPE = <class 'str'>
+[2026-05-13T18:25:34.872+0000] {logging_mixin.py:188} INFO - CMD[19] = customers | TYPE = <class 'str'>
+[2026-05-13T18:25:34.872+0000] {logging_mixin.py:188} INFO - CMD[20] = --run-id | TYPE = <class 'str'>
+[2026-05-13T18:25:34.872+0000] {logging_mixin.py:188} INFO - CMD[21] = 1aab373b-4e6e-4f08-828a-94c926d98168 | TYPE = <class 'str'>
+[2026-05-13T18:25:34.872+0000] {logging_mixin.py:188} INFO - CMD[22] = --dag-id | TYPE = <class 'str'>
+[2026-05-13T18:25:34.872+0000] {logging_mixin.py:188} INFO - CMD[23] = medallion_data_pipeline | TYPE = <class 'str'>
+[2026-05-13T18:25:34.872+0000] {logging_mixin.py:188} INFO - CMD[24] = --task-id | TYPE = <class 'str'>
+[2026-05-13T18:25:34.873+0000] {logging_mixin.py:188} INFO - CMD[25] = collection_customers.bronze_customers | TYPE = <class 'str'>
+[2026-05-13T18:25:34.873+0000] {logging_mixin.py:188} INFO - CMD[26] = --upper-bound | TYPE = <class 'str'>
+[2026-05-13T18:25:34.873+0000] {logging_mixin.py:188} INFO - CMD[27] = 2026-05-13T23:59:59 | TYPE = <class 'str'>
+[2026-05-13T18:25:34.873+0000] {medallion_pipeline_dag.py:81} INFO - Executing: /opt/spark/bin/spark-submit --master yarn --deploy-mode client --executor-memory 4g --driver-memory 2g --executor-cores 2 --num-executors 4 --packages org.mongodb.spark:mongo-spark-connector_2.12:10.3.0,org.apache.spark:spark-avro_2.12:3.5.0 --py-files /opt/medallion_pipeline/spark/utils.zip /opt/medallion_pipeline/spark/jobs/bronze_ingestion.py --collection customers --run-id 1aab373b-4e6e-4f08-828a-94c926d98168 --dag-id medallion_data_pipeline --task-id collection_customers.bronze_customers --upper-bound 2026-05-13T23:59:59
+[2026-05-13T18:25:34.897+0000] {medallion_pipeline_dag.py:83} INFO - STDOUT:
+
+[2026-05-13T18:25:34.898+0000] {medallion_pipeline_dag.py:85} ERROR - STDERR:
+/opt/spark/bin/load-spark-env.sh: line 68: ps: command not found
+JAVA_HOME is not set
+
+[2026-05-13T18:25:34.898+0000] {taskinstance.py:441} INFO - ::group::Post task execution logs
+[2026-05-13T18:25:34.899+0000] {taskinstance.py:2905} ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 465, in _execute_task
+    result = _execute_callable(context=context, **execute_callable_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 432, in _execute_callable
+    return execute_callable(context=context, **execute_callable_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/baseoperator.py", line 401, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/python.py", line 235, in execute
+    return_value = self.execute_callable()
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/python.py", line 252, in execute_callable
+    return self.python_callable(*self.op_args, **self.op_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/dags/medallion_pipeline_dag.py", line 122, in bronze_ingestion_task
+    _spark_submit(script, [
+  File "/opt/airflow/dags/medallion_pipeline_dag.py", line 86, in _spark_submit
+    raise RuntimeError(
+RuntimeError: spark-submit failed (rc=1): /opt/spark/bin/load-spark-env.sh: line 68: ps: command not found
+JAVA_HOME is not set
+
+[2026-05-13T18:25:34.920+0000] {taskinstance.py:1206} INFO - Marking task as UP_FOR_RETRY. dag_id=medallion_data_pipeline, task_id=collection_customers.bronze_customers, run_id=manual__2026-05-13T17:21:37+00:00, execution_date=20260513T172137, start_date=20260513T182534, end_date=20260513T182534
+[2026-05-13T18:25:34.938+0000] {standard_task_runner.py:110} ERROR - Failed to execute job 47 for task collection_customers.bronze_customers (spark-submit failed (rc=1): /opt/spark/bin/load-spark-env.sh: line 68: ps: command not found
+JAVA_HOME is not set
+; 1537)
+[2026-05-13T18:25:34.961+0000] {local_task_job_runner.py:240} INFO - Task exited with return code 1
+[2026-05-13T18:25:35.001+0000] {taskinstance.py:3503} INFO - 0 downstream tasks scheduled from follow-on schedule check
+[2026-05-13T18:25:35.003+0000] {local_task_job_runner.py:222} INFO - ::endgroup::
