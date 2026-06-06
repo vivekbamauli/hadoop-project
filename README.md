@@ -1,35 +1,50 @@
-# 🏗️ Medallion Data Pipeline
-### Enterprise-Grade MongoDB → HDFS Data Engineering System
+# 🏅 Medallion Data Pipeline
 
-> **Stack:** MongoDB Atlas · Apache Airflow 2.9 · Apache Spark 3.5 · Hadoop HDFS 3.2 · PostgreSQL 15 · Apache Hive 2.3
+A production-grade data engineering pipeline built on the **Medallion Architecture** (Bronze → Silver → Gold), orchestrated with Apache Airflow and powered by Apache Spark. Ingests data from MongoDB Atlas into an HDFS data lake with full incremental loading, SCD support, and analytics-ready gold tables.
 
 ---
 
-## 📐 Architecture
+## 📐 Architecture Overview
 
 ```
-MongoDB Atlas (Source)
-        │
-        │  Incremental Extract (Spark + watermark)
-        ▼
-┌───────────────────────────────────────┐
-│         HDFS  /data-lake/             │
-│                                       │
-│  🟤 Bronze  ← raw Parquet (daily)     │
-│       │                               │
-│  ⚪  Silver ← cleansed + SCD merge   │
-│       │                               │
-│  🟡 Gold   ← aggregated analytics    │
-└───────────────────────────────────────┘
-        │
-        │  External Tables
-        ▼
-    Apache Hive
-        │
+MongoDB Atlas
+      │
+      ▼
+┌─────────────────────────────────────────────────────┐
+│                  Apache Airflow 2.9                  │
+│            (Daily DAG @ 02:00 UTC)                   │
+└──────────┬──────────────────────────────────────────┘
+           │  spark-submit
+           ▼
+┌──────────────────────────────────────────────────────┐
+│                  HDFS Data Lake                       │
+│                                                      │
+│  🟤 Bronze          ⚪ Silver          🟡 Gold        │
+│  Raw Parquet   →  Cleansed SCD   →  Aggregated       │
+│  Daily partitioned  Type 1 & 2      Analytics        │
+└──────────────────────────────────────────────────────┘
+           │
+           ▼
+    Apache Hive (External Tables)
+           │
+           ▼
     BI / Dashboards
 ```
 
-**Orchestration:** Airflow reads `collections_metadata` from PostgreSQL, dynamically generates task groups per collection, and logs every run to `pipeline_audit`.
+---
+
+## 📦 Tech Stack
+
+| Component | Technology |
+|-----------|-----------|
+| Orchestration | Apache Airflow 2.9 |
+| Processing | Apache Spark 3.5.1 (PySpark) |
+| Storage | HDFS (Hadoop 3.x) |
+| Source Database | MongoDB Atlas (sample_training) |
+| Metadata Store | PostgreSQL 15 |
+| Query Layer | Apache Hive |
+| Format | Parquet (Snappy compressed) |
+| Containerization | Docker Compose |
 
 ---
 
@@ -39,249 +54,244 @@ MongoDB Atlas (Source)
 medallion_pipeline/
 ├── airflow/
 │   └── dags/
-│       └── medallion_pipeline_dag.py   # Main DAG (dynamic tasks)
+│       └── medallion_pipeline_dag.py    # Airflow DAG definition
+├── config/
+│   └── pipeline_config.yaml            # Central configuration
+├── docker/
+│   ├── docker-compose.yml              # All services
+│   ├── Dockerfile.airflow              # Custom Airflow image
+│   └── hadoop.env                      # Hadoop environment vars
 ├── spark/
 │   ├── jobs/
-│   │   ├── bronze_ingestion.py         # MongoDB → Bronze
-│   │   ├── silver_processing.py        # Bronze → Silver (SCD1/2)
-│   │   └── gold_aggregations.py        # Silver → Gold tables
+│   │   ├── bronze_ingestion.py         # Bronze layer job
+│   │   ├── silver_processing.py        # Silver layer job
+│   │   └── gold_aggregations.py        # Gold layer job
 │   └── utils/
-│       ├── common.py                   # Config, logging, DB helpers
+│       ├── common.py                   # Shared utilities
 │       └── spark_session.py            # SparkSession factory
 ├── sql/
 │   ├── metadata/
 │   │   └── 01_create_metadata_tables.sql
 │   └── hive/
-│       └── hive_tables.sql
-├── docker/
-│   ├── docker-compose.yml
-│   └── hadoop.env
-├── config/
-│   └── pipeline_config.yaml
-├── data/
-│   └── generate_sample_data.py
+│       └── create_external_tables.sql
 ├── scripts/
-│   └── setup_hdfs.sh
+│   ├── setup_hdfs.sh
+│   └── onboard_collection.py
 ├── tests/
 │   └── test_silver_scd.py
-├── requirements.txt
-└── README.md
+├── run_pipeline.sh                     # Main entry point
+└── requirements.txt
 ```
 
 ---
 
-## 🚀 Quick Start (Docker)
+## 🗄️ Collections & Data
+
+| Collection | Records | SCD Type | Description |
+|------------|---------|----------|-------------|
+| posts | 500 | SCD1 | Blog posts |
+| companies | 9,500 | SCD2 | Company profiles (full history) |
+| grades | 100,000 | SCD1 | Student grades |
+| routes | 66,985 | SCD1 | Flight routes |
+| inspections | 80,047 | SCD1 | Business inspections |
+| trips | 10,000 | SCD1 | Bike trips |
+| zips | 29,470 | SCD1 | US zip codes |
+
+**Total: ~296,502 records**
+
+---
+
+## 🚀 Quick Start
 
 ### Prerequisites
-- Docker ≥ 24 + Docker Compose v2
-- MongoDB Atlas cluster (free tier works)
+- Docker & Docker Compose
+- 8GB+ RAM
+- MongoDB Atlas account (free tier works)
 
-### 1 – Clone & configure
-
+### 1. Clone the repository
 ```bash
-git clone <repo>
-cd medallion_pipeline
-
-# Edit MongoDB URI in config/pipeline_config.yaml
-nano config/pipeline_config.yaml
+git clone https://github.com/vivekbamauli/hadoop-project.git
+cd hadoop-project
 ```
 
-### 2 – Start the stack
-
-```bash
-cd docker
-docker compose up -d
-
-# Wait ~90 s for all services to become healthy
-docker compose ps
+### 2. Configure MongoDB connection
+Edit `config/pipeline_config.yaml`:
+```yaml
+mongodb:
+  uri: "mongodb+srv://username:password@cluster.mongodb.net/"
+  database: "sample_training"
 ```
 
-| Service | URL |
-|---|---|
-| Airflow UI | http://localhost:8080 (admin / admin) |
-| Spark UI | http://localhost:8090 |
-| HDFS NameNode UI | http://localhost:9870 |
-| Hive Server2 | localhost:10000 |
-
-### 3 – Initialise PostgreSQL metadata
-
+### 3. Run the pipeline
 ```bash
-docker exec -it medallion-postgres \
-  psql -U pipeline_user -d pipeline_metadata \
-  -f /docker-entrypoint-initdb.d/01_metadata.sql
+bash run_pipeline.sh
 ```
 
-### 4 – Initialise HDFS
+This will:
+- Start all Docker containers (Airflow, Spark, Hadoop, PostgreSQL, MongoDB)
+- Create HDFS folder structure
+- Initialize PostgreSQL metadata tables
+- Run Bronze → Silver → Gold for all 7 collections
 
-```bash
-docker exec -it medallion-namenode bash /opt/medallion_pipeline/scripts/setup_hdfs.sh
-```
-
-### 5 – Generate sample data
-
-```bash
-pip install pymongo faker
-python data/generate_sample_data.py \
-  --uri "mongodb+srv://user:pass@cluster.mongodb.net" \
-  --records 500
-```
-
-### 6 – Create Hive tables
-
-```bash
-docker exec -it medallion-hive-server \
-  beeline -u jdbc:hive2://localhost:10000 \
-  -f /opt/medallion_pipeline/sql/hive/hive_tables.sql
-```
-
-### 7 – Trigger the pipeline
-
-Log into Airflow at http://localhost:8080, enable the `medallion_data_pipeline` DAG and trigger a manual run — or wait for the 02:00 UTC schedule.
+### 4. Access UIs
+| Service | URL | Credentials |
+|---------|-----|-------------|
+| Airflow | http://localhost:8080 | admin / admin123 |
+| Spark Master | http://localhost:8090 | - |
+| HDFS NameNode | http://localhost:9870 | - |
 
 ---
 
-## ⚙️ Manual Execution (without Docker)
+## 🔄 Pipeline Layers
 
-### Prerequisites (Ubuntu / WSL)
+### 🟤 Bronze Layer
+- Connects to MongoDB Atlas via Spark MongoDB Connector
+- Watermark-based incremental loading (full load on first run)
+- Adds audit columns: `load_date`, `pipeline_load_ts`, `source_collection`
+- Serializes complex/nested fields to JSON string
+- Writes Parquet partitioned by `load_date=YYYY-MM-DD`
+- Advances watermark in PostgreSQL after successful load
 
-```bash
-# Java 11
-sudo apt-get install -y openjdk-11-jdk
+### ⚪ Silver Layer
+- Reads Bronze Parquet for the given `load_date`
+- Applies collection-specific cleansing rules (nulls, type casting, drops)
+- **SCD Type 1**: Upsert — new records overwrite existing
+- **SCD Type 2**: Full history with `effective_date`, `expiry_date`, `is_current`, `version_number`
+- Schema alignment handles type mismatches between runs
+- Writes to HDFS silver path (overwrite mode)
 
-# Hadoop 3.2.1
-wget https://downloads.apache.org/hadoop/common/hadoop-3.2.1/hadoop-3.2.1.tar.gz
-tar -xzf hadoop-3.2.1.tar.gz -C /opt && ln -s /opt/hadoop-3.2.1 /opt/hadoop
+### 🟡 Gold Layer
+- Reads Silver data across all collections
+- Produces 5 aggregated analytics tables:
+  - `company_analytics` — companies grouped by category
+  - `grade_analytics` — grades grouped by class
+  - `route_analytics` — routes grouped by airport
+  - `trip_analytics` — trips grouped by user type
+  - `zip_analytics` — zip codes grouped by state
 
-# Spark 3.5.1
-wget https://downloads.apache.org/spark/spark-3.5.1/spark-3.5.1-bin-hadoop3.tgz
-tar -xzf spark-3.5.1-bin-hadoop3.tgz -C /opt && ln -s /opt/spark-3.5.1-bin-hadoop3 /opt/spark
+---
 
-# Airflow
-pip install apache-airflow==2.9.2
-airflow db migrate
-airflow users create --username admin --role Admin --email a@b.com --password admin
+## ⚙️ Configuration
 
-# Pipeline deps
-pip install -r requirements.txt
-```
+Key settings in `config/pipeline_config.yaml`:
 
-### Start services
+```yaml
+mongodb:
+  uri: "mongodb+srv://..."
+  database: "sample_training"
 
-```bash
-# Hadoop
-$HADOOP_HOME/sbin/start-dfs.sh
-$HADOOP_HOME/sbin/start-yarn.sh
+hdfs:
+  base_path: "hdfs://namenode:9000/data-lake"
+  bronze_path: "/data-lake/bronze"
+  silver_path: "/data-lake/silver"
+  gold_path: "/data-lake/gold"
 
-# Spark History Server (optional)
-$SPARK_HOME/sbin/start-history-server.sh
+spark:
+  driver_memory: "2g"
+  executor_memory: "2g"
 
-# Airflow
-export AIRFLOW_HOME=/opt/airflow
-airflow webserver -p 8080 &
-airflow scheduler &
-```
-
-### Set Airflow Variables
-
-```bash
-airflow variables set SPARK_HOME    /opt/spark
-airflow variables set PIPELINE_HOME /opt/medallion_pipeline
-airflow variables set HIVE_SERVER2  localhost:10000
+airflow:
+  schedule: "0 2 * * *"   # Daily at 02:00 UTC
 ```
 
 ---
 
-## 🔄 How Incremental Load Works
+## 🗃️ Metadata & Audit
 
-1. `collections_metadata.last_loaded_timestamp` stores the last successful watermark.
-2. Spark extracts only documents where `updated_at > last_loaded_timestamp AND updated_at <= NOW()`.
-3. After a successful Bronze write, the watermark is advanced to `NOW()`.
-4. On the next run, only the delta is fetched — zero re-processing of already-loaded data.
-
-**Example timeline:**
-
-```
-Day 1 run:  watermark=1970-01-01 → extract all → write bronze → watermark=2024-06-01 02:05
-Day 2 run:  watermark=2024-06-01 02:05 → extract new/changed → write bronze → watermark=2024-06-02 02:05
-```
-
----
-
-## 🗂️ SCD Type 2 Walkthrough
-
-**Scenario:** Customer `CUST-001` changes their email on 2024-06-10.
-
-| Version | email | effective_date | expiry_date | is_current |
-|---|---|---|---|---|
-| 1 | old@mail.com | 2024-01-01 | 2024-06-09 | false |
-| 2 | new@mail.com | 2024-06-10 | 9999-12-31 | **true** |
-
-**What Spark does:**
-1. Computes MD5 hash of the incoming record → hash differs from stored hash.
-2. Sets `expiry_date = NOW()` and `is_current = False` on version 1.
-3. Inserts version 2 with `effective_date = NOW()`, `expiry_date = 9999-12-31`, `is_current = True`.
-
----
-
-## ➕ Onboarding a New Collection
-
-1. Insert a row into `collections_metadata`:
+All pipeline runs are tracked in PostgreSQL:
 
 ```sql
-INSERT INTO collections_metadata
-  (collection_name, watermark_column, scd_type, primary_key_column,
-   bronze_path, silver_path, gold_path)
-VALUES
-  ('invoices', 'updated_at', 1, 'invoice_id',
-   '/data-lake/bronze/invoices', '/data-lake/silver/invoices', NULL);
+-- Check collection watermarks
+SELECT collection_name, scd_type, last_loaded_timestamp
+FROM collections_metadata;
+
+-- View audit log
+SELECT collection_name, layer, status, records_loaded, secs, started
+FROM pipeline_audit
+ORDER BY started DESC;
 ```
 
-2. Create HDFS directories:
+---
+
+## 🔁 Incremental Loading
+
+The pipeline uses watermark-based incremental loading:
+- On **first run** (watermark = `1970-01-01`): full load of all documents
+- On **subsequent runs**: only loads documents updated since last watermark
+- Watermark is stored per-collection in PostgreSQL
+- To force a full reload:
 
 ```bash
-hdfs dfs -mkdir -p /data-lake/bronze/invoices /data-lake/silver/invoices
-```
+# Reset all watermarks
+docker exec medallion-postgres psql -U pipeline_user -d pipeline_metadata -c "
+UPDATE collections_metadata SET last_loaded_timestamp = '1970-01-01 00:00:00';"
 
-3. Add Hive table definitions to `sql/hive/hive_tables.sql` and run `MSCK REPAIR`.
+# Clear HDFS
+docker exec medallion-namenode bash -c "
+hdfs dfs -rm -r -f /data-lake/bronze/*
+hdfs dfs -rm -r -f /data-lake/silver/*
+hdfs dfs -rm -r -f /data-lake/gold/*"
 
-4. On the next Airflow run, the DAG automatically detects `invoices` and adds a Bronze + Silver task group. **No code changes required.**
-
----
-
-## 📊 Monitoring
-
-**Pipeline health:**
-
-```sql
-SELECT collection_name, layer, status, records_loaded,
-       pipeline_start_time, duration_seconds
-FROM   pipeline_audit
-ORDER  BY pipeline_start_time DESC
-LIMIT  50;
-```
-
-**Current watermarks:**
-
-```sql
-SELECT collection_name, last_loaded_timestamp, active_flag
-FROM   collections_metadata
-ORDER  BY collection_name;
+# Re-run
+bash run_pipeline.sh
 ```
 
 ---
 
-## 🛠️ Troubleshooting
+## 🧪 Testing
 
-| Symptom | Fix |
-|---|---|
-| `MongoServerSelectionError` | Check MongoDB Atlas IP whitelist; confirm URI in `pipeline_config.yaml` |
-| `hdfs: call from namenode failed` | Run `start-dfs.sh`; verify `HADOOP_HOME` env var |
-| Spark job OOM | Increase `executor_memory` in config; tune `shuffle_partitions` |
-| Airflow task stuck | Check scheduler heartbeat; confirm Postgres connection |
-| Hive table empty | Run `MSCK REPAIR TABLE`; verify HDFS path has Parquet files |
+```bash
+# Run unit tests
+python -m pytest tests/
+
+# Test a single collection manually
+docker exec medallion-airflow-scheduler \
+  spark-submit \
+  --master local[2] \
+  --py-files /opt/medallion_pipeline/spark/utils.zip \
+  /opt/medallion_pipeline/spark/jobs/bronze_ingestion.py \
+  --collection posts
+```
 
 ---
 
-## 🏷️ License
+## 📊 Expected Output
 
-MIT – free for personal and commercial use.
+After a successful run:
+```
+Bronze:  7 files  (~296,502 records)
+Silver:  7 files  (~296,502 records)
+Gold:    5 files  (aggregated analytics)
+
+Audit Log:
+ collection   | layer  | status  | records  | secs
+ -------------|--------|---------|----------|------
+ posts        | bronze | SUCCESS | 500      | 25s
+ companies    | bronze | SUCCESS | 9500     | 44s
+ grades       | bronze | SUCCESS | 100000   | 35s
+ ...
+ gold_layer   | gold   | SUCCESS | -        | 19s
+```
+
+---
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/my-feature`
+3. Commit changes: `git commit -m "Add my feature"`
+4. Push: `git push origin feature/my-feature`
+5. Open a Pull Request
+
+---
+
+## 📄 License
+
+MIT License — free to use and modify.
+
+---
+
+## 👤 Author
+
+**Vivek Bamauli**  
+GitHub: [@vivekbamauli](https://github.com/vivekbamauli)
