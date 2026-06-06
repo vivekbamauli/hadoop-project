@@ -60,7 +60,7 @@ hdfs:
   silver_path: hdfs://namenode:9000/data-lake/silver
 hive:
   database: medallion
-  metastore_uri: "mongodb://admin:admin123@medallion-mongodb:27017/?authSource=admin"
+  metastore_uri: mongodb://admin:admin123@medallion-mongodb:27017/?authSource=admin
   warehouse_dir: /user/hive/warehouse
 logging:
   backup_count: 5
@@ -71,10 +71,10 @@ logging:
 mongodb:
   auth_source: admin
   connect_timeout_ms: 30000
-  database: enterprise_db
+  database: sample_training
   read_preference: secondaryPreferred
   server_selection_timeout_ms: 30000
-  uri: "mongodb://admin:admin123@medallion-mongodb:27017/?authSource=admin"
+  uri: mongodb+srv://vivekbamauli:Bamauli%408171@cluster0.lepyegz.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0
 postgresql:
   database: pipeline_metadata
   host: postgres
@@ -93,7 +93,7 @@ spark:
   driver_memory: 2g
   executor_cores: 2
   executor_memory: 4g
-  master: "local[2]"
+  master: local[2]
   mongodb_connector_version: 10.3.0
   num_executors: 4
   packages:

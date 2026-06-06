@@ -48,7 +48,7 @@ start_containers() {
 setup_hdfs() {
     section "STEP 2 - HDFS Folder Structure"
     for layer in bronze silver; do
-        for col in customers orders products payments reviews; do
+        for col in posts companies grades routes inspections trips zips; do
             docker exec medallion-namenode \
                 hdfs dfs -mkdir -p "/data-lake/${layer}/${col}" 2>/dev/null || true
         done
@@ -115,11 +115,11 @@ sync_code() {
     zip -r utils.zip utils/ jobs/ -q
     log "utils.zip rebuilt"
     for c in medallion-airflow-scheduler medallion-airflow-web; do
-        docker cp "$PROJECT_DIR/spark/jobs/bronze_ingestion.py"  "${c}:/opt/medallion_pipeline/spark/jobs/bronze_ingestion.py"
-        docker cp "$PROJECT_DIR/spark/jobs/silver_processing.py" "${c}:/opt/medallion_pipeline/spark/jobs/silver_processing.py"
-        docker cp "$PROJECT_DIR/spark/jobs/gold_aggregations.py" "${c}:/opt/medallion_pipeline/spark/jobs/gold_aggregations.py"
-        docker cp "$PROJECT_DIR/spark/utils.zip"                 "${c}:/opt/medallion_pipeline/spark/utils.zip"
-        docker cp "$PROJECT_DIR/config/pipeline_config.yaml"     "${c}:/opt/medallion_pipeline/config/pipeline_config.yaml"
+        for f in             "$PROJECT_DIR/spark/jobs/bronze_ingestion.py:/opt/medallion_pipeline/spark/jobs/bronze_ingestion.py"             "$PROJECT_DIR/spark/jobs/silver_processing.py:/opt/medallion_pipeline/spark/jobs/silver_processing.py"             "$PROJECT_DIR/spark/jobs/gold_aggregations.py:/opt/medallion_pipeline/spark/jobs/gold_aggregations.py"             "$PROJECT_DIR/spark/utils.zip:/opt/medallion_pipeline/spark/utils.zip"             "$PROJECT_DIR/config/pipeline_config.yaml:/opt/medallion_pipeline/config/pipeline_config.yaml"; do
+            SRC="${f%%:*}"
+            DST="${f##*:}"
+            dd if="$SRC" 2>/dev/null | docker exec -i "$c" dd of="$DST" 2>/dev/null
+        done
         log "Synced to $c"
     done
     log "All code synced"
@@ -136,7 +136,7 @@ run_spark() {
 run_bronze() {
     section "STEP 6 - Bronze Layer"
     local SUCCESS=0 FAILED=0
-    for col in customers orders products payments reviews; do
+    for col in posts companies grades routes inspections trips zips; do
         info "Bronze: $col ..."
         RUN_UUID=$(python3 -c 'import uuid; print(uuid.uuid4())')
         R=$(docker exec medallion-airflow-scheduler bash -c "
@@ -161,7 +161,7 @@ run_bronze() {
 run_silver() {
     section "STEP 7 - Silver Layer"
     local SUCCESS=0 FAILED=0
-    for col in customers orders products payments reviews; do
+    for col in posts companies grades routes inspections trips zips; do
         info "Silver: $col ..."
         RUN_UUID=$(python3 -c 'import uuid; print(uuid.uuid4())')
         R=$(docker exec medallion-airflow-scheduler bash -c "

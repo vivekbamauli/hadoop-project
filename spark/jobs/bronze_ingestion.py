@@ -58,26 +58,39 @@ def extract_from_mongodb(
     Read records from MongoDB where watermark_col is between
     last_loaded_ts (exclusive) and upper_bound_ts (inclusive).
     """
-    pipeline = []
+    # For _id watermark, use ObjectId range; otherwise use date range
+    if watermark_col == "_id":
+        from bson import ObjectId
+        from datetime import timezone
+        lo_id = ObjectId.from_datetime(last_loaded_ts.replace(tzinfo=timezone.utc))
+        hi_id = ObjectId.from_datetime(upper_bound_ts.replace(tzinfo=timezone.utc))
+        pipeline = [{"$match": {"_id": {"$gt": lo_id, "$lte": hi_id}}}]
+    else:
+        pipeline = [
+            {
+                "$match": {
+                    watermark_col: {
+                        "$gt":  {"$date": last_loaded_ts.isoformat() + "Z"},
+                        "$lte": {"$date": upper_bound_ts.isoformat() + "Z"},
+                    }
+                }
+            }
+        ]
 
-    cfg = load_config()
-    mongo_uri = cfg["mongodb"]["uri"]
     log.info(
         "Extracting [%s] | watermark_col=%s | window=[%s → %s]",
         collection, watermark_col, last_loaded_ts, upper_bound_ts,
     )
 
-    
+    uri = load_config()["mongodb"]["uri"]
     df = (
-        spark.read
-        .format("mongodb")
-        .option(
-            "spark.mongodb.read.connection.uri",
-            "mongodb://admin:admin123@medallion-mongodb:27017/enterprise_db.customers?authSource=admin"
-        )
+        spark.read.format("mongodb")
+        .option("spark.mongodb.read.connection.uri", uri)
+        .option("database",   database)
+        .option("collection", collection)
+        .option("aggregation.pipeline", str(pipeline))
         .load()
     )
-
 
     log.info("Extracted %d records from [%s]", df.count(), collection)
     return df
@@ -121,7 +134,50 @@ def enrich_bronze(df: DataFrame, collection: str, load_date: str) -> DataFrame:
 
 def write_bronze(df: DataFrame, bronze_path: str, load_date: str) -> str:
     """Write DataFrame to HDFS bronze path partitioned by load_date."""
+    from pyspark.sql.types import NullType, IntegerType, StructType, StringType
+
     output_path = f"{bronze_path}/load_date={load_date}"
+
+    # ── Sanitize schema before Parquet write ──────────────────
+    def has_void(dtype):
+        """Recursively check if a DataType contains any NullType (VOID)."""
+        from pyspark.sql.types import NullType, StructType, ArrayType, MapType
+        if isinstance(dtype, NullType):
+            return True
+        if isinstance(dtype, StructType):
+            return any(has_void(f.dataType) for f in dtype.fields)
+        if isinstance(dtype, ArrayType):
+            return has_void(dtype.elementType)
+        if isinstance(dtype, MapType):
+            return has_void(dtype.keyType) or has_void(dtype.valueType)
+        return False
+
+    def sanitize(d):
+        from pyspark.sql.types import NullType
+        for field in d.schema.fields:
+            if isinstance(field.dataType, NullType):
+                d = d.drop(field.name)
+            elif has_void(field.dataType):
+                d = d.withColumn(field.name, F.to_json(F.col(field.name)))
+        return d
+
+    df = sanitize(df)
+
+    # Mixed-type fields inferred as INT but contain strings -> cast to STRING
+    force_string = {"certificate_number", "zip", "zipcode", "zip_code",
+                    "phone", "fax", "address"}
+    for field in df.schema.fields:
+        if field.name in force_string and isinstance(field.dataType, IntegerType):
+            df = df.withColumn(field.name, F.col(field.name).cast(StringType()))
+        # Also handle nested address.zip
+        elif isinstance(field.dataType, StructType) and field.name == "address":
+            for sub in field.dataType.fields:
+                if sub.name in ("zip", "zipcode") and isinstance(sub.dataType, IntegerType):
+                    df = df.withColumn(
+                        field.name,
+                        F.to_json(F.col(field.name))
+                    )
+                    break
 
     (
         df.write
@@ -130,7 +186,7 @@ def write_bronze(df: DataFrame, bronze_path: str, load_date: str) -> str:
         .parquet(output_path)
     )
 
-    log.info("Written bronze data → %s", output_path)
+    log.info("Written bronze data -> %s", output_path)
     return output_path
 
 
@@ -171,40 +227,17 @@ def ingest_collection(
         if isinstance(last_loaded_ts, str):
             last_loaded_ts = datetime.fromisoformat(last_loaded_ts)
 
-        cfg      = load_config()
-        db_name  = cfg["mongodb"]["database"]
-        base_uri = cfg["mongodb"]["uri"]
-
-        # Build collection-specific URI
-        # Format: mongodb://host/dbname.collection?authSource=admin
-        if "?" in base_uri:
-            coll_uri = base_uri.replace("/?", f"/{db_name}.{collection_name}?")
-        else:
-            coll_uri = f"{base_uri}/{db_name}.{collection_name}"
-
-        log.info("MongoDB URI for [%s]: .../%s.%s",
-                 collection_name, db_name, collection_name)
+        cfg = load_config()
 
         # ── Extract ───────────────────────────────────────────
-        from pyspark.sql import functions as F
-
-        raw_df = (
-            spark.read.format("mongodb")
-            .option("spark.mongodb.read.connection.uri", coll_uri)
-            .load()
+        raw_df = extract_from_mongodb(
+            spark,
+            database       = cfg["mongodb"]["database"],
+            collection     = collection_name,
+            watermark_col  = watermark_col,
+            last_loaded_ts = last_loaded_ts,
+            upper_bound_ts = upper_bound_ts,
         )
-
-        total = raw_df.count()
-        log.info("Total in MongoDB [%s]: %d", collection_name, total)
-
-        # Apply watermark filter in Spark (after load)
-        if watermark_col in raw_df.columns:
-            raw_df = raw_df.filter(
-                (F.col(watermark_col) > F.lit(str(last_loaded_ts)).cast("timestamp")) &
-                (F.col(watermark_col) <= F.lit(str(upper_bound_ts)).cast("timestamp"))
-            )
-            log.info("After watermark filter [%s]: %d records",
-                     collection_name, raw_df.count())
 
         records_extracted = raw_df.count()
 

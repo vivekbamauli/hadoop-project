@@ -141,9 +141,18 @@ def cleanse(df: DataFrame, collection: str) -> DataFrame:
     for derived_col, expr_str in rules.get("derived", {}).items():
         df = df.withColumn(derived_col, F.expr(expr_str))
 
-    # Drop internal bronze audit cols not needed in silver
-    drop_cols = ["raw_document", "source_collection"]
-    df = df.drop(*[c for c in drop_cols if c in df.columns])
+    # Drop collection-specific complex columns
+    extra_drops = rules.get("drop_cols", [])
+    all_drops = ["raw_document", "source_collection"] + extra_drops
+    df = df.drop(*[c for c in all_drops if c in df.columns])
+
+    # Serialize any remaining complex columns to JSON string
+    from pyspark.sql.types import StructType, ArrayType, MapType
+    for field in df.schema.fields:
+        if isinstance(field.dataType, (StructType, ArrayType, MapType)):
+            if field.name not in ("load_date", "pipeline_load_ts"):
+                log.warning("Serializing complex column %s to JSON", field.name)
+                df = df.withColumn(field.name, F.to_json(F.col(field.name)))
 
     return df
 
@@ -195,7 +204,7 @@ def apply_scd1(
 
     try:
         existing_df = spark.read.parquet(output_path)
-        log.info("SCD1: existing silver rows = %d", existing_df.count())
+        log.info("SCD1: existing silver data found")
     except Exception:
         log.info("SCD1: No existing silver data; full load.")
         existing_df = None
@@ -212,10 +221,11 @@ def apply_scd1(
         # Remove records that appear in incoming (will be replaced)
         updated_keys = incoming_df.select(pk_col)
         existing_unchanged = existing_df.join(updated_keys, on=pk_col, how="left_anti")
-        merged = existing_unchanged.unionByName(incoming_enriched, allowMissingColumns=True)
+        _ex, _inc = align_schemas(existing_unchanged, incoming_enriched)
+        merged = _ex.unionByName(_inc, allowMissingColumns=True)
 
     merged.write.mode("overwrite").partitionBy("load_date").option("compression","snappy").parquet(output_path)
-    log.info("SCD1: Wrote %d rows → %s", merged.count(), output_path)
+    log.info("SCD1: Wrote rows → %s", output_path)
     return merged
 
 
@@ -224,7 +234,35 @@ def apply_scd1(
 # ──────────────────────────────────────────────────────────────
 
 _SCD2_EXPIRY = datetime(9999, 12, 31, 23, 59, 59)
-# _SCD2_EXPIRY_LIT moved inside apply_scd2 function
+_SCD2_EXPIRY = "9999-12-31 23:59:59"
+
+def align_schemas(df_target, df_source):
+    """Align df_source schema to match df_target before a UNION.
+    - If source column is complex and target is string: serialize source to JSON
+    - If target column is complex and source is string: serialize target to JSON
+    Both sides end up as strings for those columns.
+    Returns (aligned_target, aligned_source).
+    """
+    from pyspark.sql.types import StructType, ArrayType, MapType, StringType
+    target_map = {f.name: f.dataType for f in df_target.schema.fields}
+    source_map = {f.name: f.dataType for f in df_source.schema.fields}
+    res_target = df_target
+    res_source = df_source
+    all_cols = set(target_map) & set(source_map)
+    for col_name in all_cols:
+        t_type = target_map[col_name]
+        s_type = source_map[col_name]
+        if type(t_type) == type(s_type):
+            continue
+        is_complex_t = isinstance(t_type, (StructType, ArrayType, MapType))
+        is_complex_s = isinstance(s_type, (StructType, ArrayType, MapType))
+        if is_complex_s and not is_complex_t:
+            # source is complex, target is primitive -> serialize source
+            res_source = res_source.withColumn(col_name, F.to_json(F.col(col_name)).cast(StringType()))
+        elif is_complex_t and not is_complex_s:
+            # target is complex, source is primitive -> serialize target
+            res_target = res_target.withColumn(col_name, F.to_json(F.col(col_name)).cast(StringType()))
+    return res_target, res_source
 
 
 def apply_scd2(
@@ -234,113 +272,104 @@ def apply_scd2(
     pk_col: str,
     load_date: str,
 ) -> DataFrame:
-    """SCD Type 2 merge with clean column handling."""
-    from pyspark.sql.types import TimestampType, BooleanType, IntegerType
+    """
+    SCD Type 2 merge:
+      1. Existing current rows whose hash changed → set is_current=False, expiry_date=now
+      2. All incoming rows → insert as new current rows (version+1)
+      3. Unchanged current rows → pass through untouched
+    """
     now_ts = utcnow()
-    EXPIRY = F.lit("9999-12-31 23:59:59").cast(TimestampType())
 
     try:
-        existing_df = spark.read.parquet(silver_path).filter(F.col("is_current") == True)
-        log.info("SCD2: existing current rows = %d", existing_df.count())
+        existing_df = (
+            spark.read.parquet(silver_path)
+            .filter(F.col("is_current") == True)
+        )
+        log.info("SCD2: existing silver data found")
         has_existing = True
     except Exception:
         log.info("SCD2: No existing silver data; full load.")
         existing_df = None
         has_existing = False
 
+    # Prepare incoming
     incoming_with_hash = add_record_hash(incoming_df)
 
     if not has_existing:
+        # First load – all records are new current rows (version=1)
         result = (
             incoming_with_hash
-            .withColumn("effective_date",   F.lit(now_ts).cast(TimestampType()))
-            .withColumn("expiry_date",      EXPIRY)
-            .withColumn("is_current",       F.lit(True).cast(BooleanType()))
-            .withColumn("version_number",   F.lit(1).cast(IntegerType()))
+            .withColumn("effective_date",  F.lit(now_ts).cast(TimestampType()))
+            .withColumn("expiry_date",     F.to_timestamp(F.lit(_SCD2_EXPIRY)))
+            .withColumn("is_current",      F.lit(True).cast(BooleanType()))
+            .withColumn("version_number",  F.lit(1).cast(IntegerType()))
             .withColumn("pipeline_load_ts", F.current_timestamp())
             .withColumn("load_date",        F.lit(load_date))
         )
-        result.write.mode("overwrite").partitionBy("load_date") \
-            .option("compression", "snappy").parquet(silver_path)
-        cnt = result.count()
-        log.info("SCD2: Initial load - wrote %d rows", cnt)
+        result.write.mode("overwrite").partitionBy("load_date").option("compression","snappy").parquet(silver_path)
+        log.info("SCD2: Initial load complete")
         return result
 
-    # Rename existing cols to avoid ambiguity
-    ex = existing_df.select(
-        F.col(pk_col).alias("_ex_pk"),
-        F.col("record_hash").alias("_ex_hash"),
-        F.col("version_number").alias("_ex_version"),
+    # Join incoming vs existing on PK
+    incoming_alias  = incoming_with_hash.alias("inc")
+    existing_alias  = existing_df.alias("ex")
+
+    joined = incoming_alias.join(
+        existing_alias.select(pk_col, "record_hash", "version_number"),
+        on=pk_col,
+        how="left",
     )
 
-    # Join incoming with existing
-    joined = incoming_with_hash.join(
-        ex,
-        incoming_with_hash[pk_col] == ex["_ex_pk"],
-        how="left"
-    )
-
-    # Changed or new records
-    changed = (
+    # ── Changed records (hash differs) ────────────────────────
+    changed_incoming = (
         joined
         .filter(
-            F.col("_ex_hash").isNull() |
-            (F.col("record_hash") != F.col("_ex_hash"))
+            F.col("ex.record_hash").isNull() |          # new record
+            (F.col("inc.record_hash") != F.col("ex.record_hash"))  # updated
         )
-        .drop("_ex_pk", "_ex_hash")
-        .withColumn("version_number",   F.coalesce(F.col("_ex_version"), F.lit(0)).cast(IntegerType()) + 1)
-        .drop("_ex_version")
-        .withColumn("effective_date",   F.lit(now_ts).cast(TimestampType()))
-        .withColumn("expiry_date",      EXPIRY)
-        .withColumn("is_current",       F.lit(True).cast(BooleanType()))
+        .withColumn("version_number",  F.coalesce(F.col("ex.version_number"), F.lit(0)) + 1)
+        .select("inc.*", "version_number")
+        .withColumn("effective_date",  F.lit(now_ts).cast(TimestampType()))
+        .withColumn("expiry_date",     F.to_timestamp(F.lit(_SCD2_EXPIRY)))
+        .withColumn("is_current",      F.lit(True).cast(BooleanType()))
         .withColumn("pipeline_load_ts", F.current_timestamp())
         .withColumn("load_date",        F.lit(load_date))
     )
 
-    changed_cnt = changed.count()
-    log.info("SCD2: %d changed/new records", changed_cnt)
-
-    if changed_cnt == 0:
-        log.info("SCD2: No changes detected")
-        return existing_df
-
-    # Expire old versions of changed records
-    changed_pks = changed.select(F.col(pk_col).alias("_chg_pk")).distinct()
-
-    expired = (
+    # ── Expire existing rows for changed records ───────────────
+    changed_pks     = changed_incoming.select(pk_col)
+    existing_expired = (
         existing_df
-        .join(changed_pks, existing_df[pk_col] == changed_pks["_chg_pk"], how="inner")
-        .drop("_chg_pk")
-        .withColumn("expiry_date", F.lit(now_ts).cast(TimestampType()))
-        .withColumn("is_current",  F.lit(False).cast(BooleanType()))
+        .join(changed_pks, on=pk_col, how="inner")
+        .withColumn("expiry_date",  F.lit(now_ts).cast(TimestampType()))
+        .withColumn("is_current",   F.lit(False).cast(BooleanType()))
     )
 
-    unchanged = (
-        existing_df
-        .join(changed_pks, existing_df[pk_col] == changed_pks["_chg_pk"], how="left_anti")
-    )
+    # ── Unchanged current rows ─────────────────────────────────
+    existing_unchanged = existing_df.join(changed_pks, on=pk_col, how="left_anti")
 
+    # ── Also read all historical (non-current) rows ────────────
     try:
-        historical = spark.read.parquet(silver_path).filter(F.col("is_current") == False)
+        historical_df = spark.read.parquet(silver_path).filter(F.col("is_current") == False)
     except Exception:
-        historical = spark.createDataFrame([], existing_df.schema)
+        historical_df = spark.createDataFrame([], existing_df.schema)
 
+    # ── Union all ─────────────────────────────────────────────
     final_df = (
-        unchanged
-        .unionByName(expired,    allowMissingColumns=True)
-        .unionByName(historical, allowMissingColumns=True)
-        .unionByName(changed,    allowMissingColumns=True)
+        existing_unchanged
+        .unionByName(align_schemas(existing_unchanged, existing_expired)[1],  allowMissingColumns=True)
+        .unionByName(align_schemas(existing_unchanged, historical_df)[1],     allowMissingColumns=True)
+        .unionByName(align_schemas(existing_unchanged, changed_incoming)[1],  allowMissingColumns=True)
     )
 
-    final_df.write.mode("overwrite").partitionBy("load_date") \
-        .option("compression", "snappy").parquet(silver_path)
-
-    log.info("SCD2: wrote %d total rows (changed=%d)", final_df.count(), changed_cnt)
+    final_df.write.mode("overwrite").partitionBy("load_date").option("compression","snappy").parquet(silver_path)
+    log.info(
+        "SCD2: wrote %d rows (changed=%d, expired=%d, unchanged=%d)",
+        -1, -1,
+        -1, -1,
+    )
     return final_df
 
-
-# ──────────────────────────────────────────────────────────────
-# Main
 
 # ──────────────────────────────────────────────────────────────
 # Main
@@ -393,7 +422,7 @@ def process_collection(
         else:
             result_df = apply_scd1(spark, hashed_df, silver_path, pk_col, load_date)
 
-        records_loaded = result_df.count()
+        records_loaded = result_df.count() if result_df is not None else 0
         status = "SUCCESS"
 
     except Exception as exc:
@@ -418,7 +447,7 @@ def process_collection(
 def parse_args():
     p = argparse.ArgumentParser()
     p.add_argument("--collection", required=True)
-    p.add_argument("--run-id",     default=None)
+    p.add_argument("--run-id",     default=generate_run_id())
     p.add_argument("--dag-id",     default="manual")
     p.add_argument("--task-id",    default="silver_processing")
     p.add_argument("--load-date",  default=None)
@@ -427,8 +456,6 @@ def parse_args():
 
 def main():
     args   = parse_args()
-    if not args.run_id or args.run_id == 'None':
-        args.run_id = generate_run_id()
     spark  = get_spark_session(app_name=f"Silver_{args.collection}")
     try:
         result = process_collection(

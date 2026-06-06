@@ -1,40 +1,10 @@
-# Python cache
 __pycache__/
 *.pyc
 *.pyo
-*.pyd
-*.egg-info/
-
-# Spark
-spark/utils.zip
 *.zip
-*.tar.gz
-spark-warehouse/
-
-# Backup files
-*.bak
-*.save
-*.finalbak
-*.forcefull
-*.hdfsfix
-
-# Airflow logs
-airflow/logs/
-docker/airflow/
-
-# Large files
-medallion_pipeline.tar.gz
-
-# Secrets
-*.pem
-*.key
-.env
-
-# IDE
-.vscode/
-.idea/
-*.swp
-
-# OS
+logs/
+*.log
 .DS_Store
-Thumbs.db
+docker/postgres-data/
+docker/airflow-logs/
+docker/volumes/
