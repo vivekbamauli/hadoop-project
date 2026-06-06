@@ -8,3 +8,11 @@ logs/
 docker/postgres-data/
 docker/airflow-logs/
 docker/volumes/
+*.bak
+*.save
+*.restored
+*.forcefull
+*.hdfsfix
+*.finalbak
+vivek
+vivek.pub
